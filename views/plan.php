@@ -9,31 +9,27 @@ $review = one('SELECT * FROM reviews WHERE m = ?', [$m]) ?? ['note' => '', 'mood
 $act = month_actuals($m);
 [, $res] = run_sim('base');
 $model = $res['rows'][$m];
-$target = (float)$month['base_income'];
+$target = planned_income($m);
 $cur = current_month();
 $allN = array_sum(array_column($counts, 0));
 $allD = array_sum(array_column($counts, 1));
 ?>
-<section class="page-head">
-  <p class="eyebrow">Work plan · 36 months</p>
-  <h1>Month by month</h1>
-  <div class="overall"><span class="muted small">All tasks</span><?= progress($allD, $allN) ?><span class="num small"><?= $allD ?> / <?= $allN ?></span></div>
-</section>
+<div class="overall"><span class="muted small">All plan tasks</span><?= progress($allD, $allN) ?><span class="num small"><?= $allD ?> / <?= $allN ?></span></div>
 
 <nav class="chips" aria-label="Months">
 <?php for ($i = 1; $i <= 36; $i++):
     if ($i % 12 === 1) echo '<span class="year">Year ' . (int)ceil($i / 12) . '</span>';
     [$n, $d] = $counts[$i] ?? [0, 0]; ?>
-  <a class="chip<?= $i === $cur ? ' now' : '' ?>" href="?p=plan&amp;m=<?= $i ?>"<?= $i === $m ? ' aria-current="page"' : '' ?> title="<?= h(month_label($i)) ?>"><?= $i ?><span class="fill"><i style="width:<?= $n ? round($d / $n * 100) : 0 ?>%"></i></span></a>
+  <a class="chip<?= $i === $cur ? ' now' : '' ?>" href="?p=goals&amp;m=<?= $i ?>"<?= $i === $m ? ' aria-current="page"' : '' ?> title="<?= h(month_label($i)) ?>"><?= $i ?><span class="fill"><i style="width:<?= $n ? round($d / $n * 100) : 0 ?>%"></i></span></a>
 <?php endfor; ?>
 </nav>
 <p class="muted small">Bar under each month: tasks done. Outlined: the current month.</p>
 
 <div class="grid2 wide-left">
   <section class="card">
-    <p class="tag">Phase <?= (int)$phase['id'] ?> · <?= h($phase['name']) ?></p>
+    <p class="tag">Phase <?= (int)$phase['id'] ?> · <?= h(fx($phase['name'])) ?></p>
     <p class="eyebrow">Month <?= $m ?> · <?= h(month_label($m)) ?></p>
-    <h2><?= h($month['title']) ?></h2>
+    <h2><?= h(fx($month['title'])) ?></h2>
     <ul class="tasks"><?php foreach ($tasks as $t) echo task_row($t, true); ?></ul>
     <?= form_open('task_add', 'inline') ?>
       <input type="hidden" name="m" value="<?= $m ?>">
@@ -41,11 +37,11 @@ $allD = array_sum(array_column($counts, 1));
       <input id="newtask" name="text" placeholder="Add your own task for this month" maxlength="300" required>
       <button class="btn">Add</button>
     </form>
-    <div class="milestone"><b>Milestone:</b> <?= h($month['milestone']) ?></div>
-    <p class="behind"><b>If you’re behind:</b> <?= h($phase['if_behind']) ?></p>
+    <div class="milestone"><b>Milestone:</b> <?= h(fx($month['milestone'])) ?></div>
+    <p class="behind"><b>If you’re behind:</b> <?= h(fx($phase['if_behind'])) ?></p>
     <div class="pager">
-      <?php if ($m > 1): ?><a class="btn" href="?p=plan&amp;m=<?= $m - 1 ?>">← Month <?= $m - 1 ?></a><?php endif; ?>
-      <?php if ($m < 36): ?><a class="btn primary" href="?p=plan&amp;m=<?= $m + 1 ?>">Month <?= $m + 1 ?> →</a><?php endif; ?>
+      <?php if ($m > 1): ?><a class="btn" href="?p=goals&amp;m=<?= $m - 1 ?>">← Month <?= $m - 1 ?></a><?php endif; ?>
+      <?php if ($m < 36): ?><a class="btn primary" href="?p=goals&amp;m=<?= $m + 1 ?>">Month <?= $m + 1 ?> →</a><?php endif; ?>
     </div>
   </section>
 

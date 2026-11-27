@@ -1,42 +1,45 @@
 <?php
-$m = (int)($_GET['m'] ?? current_month());
-$m = max(1, min(36, $m));
-[$from, $to] = data_range($m);
-$rows = all('SELECT * FROM entries WHERE d BETWEEN ? AND ? ORDER BY d DESC, id DESC', [$from, $to]);
-$inc = category_totals('income', $from, $to);
-$exp = category_totals('expense', $from, $to);
-$act = month_actuals($m);
+/* Money: what you have (balances), this month in and out, payments coming up, and the income you plan. */
+$cm = current_month();
+$act = month_actuals($cm);
+$hasAccounts = (bool)val('SELECT COUNT(*) FROM accounts WHERE active = 1');
+$have = total_balance();
+$open = pay_open(30);
+$late = count(array_filter($open, fn($o) => $o['days'] < 0));
+$next = null; foreach ($open as $o) if ($o['days'] >= 0) { $next = $o; break; }
+$planned = planned_income($cm);
 ?>
 <section class="page-head">
-  <p class="eyebrow">Data input</p>
-  <h1>Money in and out</h1>
-  <p class="muted">Record every payment you receive and every living cost. Loan payments go on the Loans page so interest and principal stay separate.</p>
+  <p class="eyebrow">Money</p>
+  <h1>Money</h1>
+  <p class="muted">What you have, what came in and went out this month, what you must pay soon, and what you expect to earn.</p>
 </section>
 
-<div class="grid2">
-  <section class="card"><h2>Add an entry</h2><?= entry_form() ?></section>
-  <section class="card">
-    <form method="get" class="inline">
-      <input type="hidden" name="p" value="money">
-      <label for="mm">Showing</label>
-      <select id="mm" name="m" data-autosubmit>
-        <?php for ($i = 1; $i <= 36; $i++): ?><option value="<?= $i ?>"<?= $i === $m ? ' selected' : '' ?>>Month <?= $i ?> · <?= h(month_label($i)) ?></option><?php endfor; ?>
-      </select>
-      <noscript><button class="btn small">Show</button></noscript>
-    </form>
-    <div class="tiles three">
-      <?= tile('Income', money($act['income'])) ?>
-      <?= tile('Living costs', money($act['expense'])) ?>
-      <?= tile('Loan payments', money($act['paid'])) ?>
-    </div>
-    <div class="split">
-      <div><h3>Income by source</h3><?= breakdown($inc, $act['income']) ?></div>
-      <div><h3>Costs by type</h3><?= breakdown($exp, $act['expense']) ?></div>
-    </div>
-  </section>
+<div class="tiles">
+  <?= tile('You have', $hasAccounts ? money($have) : '—', $hasAccounts ? 'in all accounts' : 'add your accounts below', $hasAccounts ? ($have < 0 ? 'bad' : 'good') : '') ?>
+  <?= tile('Came in', money($act['income']), h(month_label($cm)) . ($planned > 0 ? ' · plan ' . money($planned) : '')) ?>
+  <?= tile('Went out', money($act['expense'] + $act['paid']), 'costs + debt payments') ?>
+  <?= tile('Next payment', $next ? h(date('j M', strtotime($next['due']))) : '—', $late ? "<span class='neg'>$late late</span>" : ($next ? h($next['payment']['title']) : 'none in 30 days'), $late ? 'bad' : '') ?>
 </div>
 
-<section class="card">
-  <div class="card-head"><h2>Entries in <?= h(month_label($m)) ?><?= $m === 1 ? ' and earlier' : '' ?></h2><a class="btn small" href="?p=export&amp;t=entries">Download all as CSV</a></div>
-  <?= entries_table($rows) ?>
-</section>
+<div class="actions">
+  <?= modal_button('m-entry', '+ Income or cost') ?>
+  <?= modal_button('m-payment', '+ Payment date', 'btn') ?>
+  <details class="menu">
+    <summary class="btn">More…</summary>
+    <div class="menu-list">
+      <?= modal_button('m-account', 'Add an account', 'menu-item') ?>
+      <?php if ((int)val('SELECT COUNT(*) FROM accounts WHERE active = 1') >= 2): ?><?= modal_button('m-transfer', 'Move money between accounts', 'menu-item') ?><?php endif; ?>
+      <?= modal_button('m-income', 'Add planned income', 'menu-item') ?>
+    </div>
+  </details>
+</div>
+
+<?= section_tabs(['balances' => 'Balances', 'month' => 'This month', 'upcoming' => 'Payments due', 'plan' => 'Income plan']) ?>
+
+<section class="part" id="balances"><h2 class="part-title">Balances</h2><?= partial('balances') ?></section>
+<section class="part" id="month"><h2 class="part-title">This month</h2><?= partial('costs') ?></section>
+<section class="part" id="upcoming"><h2 class="part-title">Payments due</h2><?= partial('payments') ?></section>
+<section class="part" id="plan"><h2 class="part-title">Income plan</h2><?= partial('income') ?></section>
+
+<?= modal('m-entry', 'Add income or cost', entry_form()) ?>

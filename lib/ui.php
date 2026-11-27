@@ -39,13 +39,13 @@ function delete_button(string $action, int $id, string $what): string
         . "<button class='btn danger small'>Delete " . h($what) . "</button></form></details>";
 }
 
-function task_row(array $t, bool $editable = false): string
+function task_row(array $t, bool $editable = false, string $toggle = 'task_toggle'): string
 {
     $id = (int)$t['id'];
     $checked = $t['done'] ? ' checked' : '';
     $o = "<li class='task" . ($t['done'] ? ' done' : '') . "'>"
-        . form_open('task_toggle', 'toggle') . "<input type='hidden' name='id' value='$id'>"
-        . "<label><input type='checkbox' name='done' value='1' data-autosubmit$checked><span>" . h($t['text']) . "</span></label>"
+        . form_open($toggle, 'toggle') . "<input type='hidden' name='id' value='$id'>"
+        . "<label><input type='checkbox' name='done' value='1' data-autosubmit$checked><span>" . h(fx($t['text'])) . "</span></label>"
         . "<noscript><button class='btn small'>Save</button></noscript></form>";
     if ($editable) {
         $o .= "<details class='edit'><summary>Edit</summary>"
@@ -65,10 +65,11 @@ function entry_form(): string
     return form_open('entry_add', 'stack') . "
       <div class='row'>
         <div class='field'><label for='e_d'>Date</label><input type='date' id='e_d' name='d' value='" . today() . "' required></div>
-        <div class='field'><label for='e_amt'>Amount ($)</label><input type='number' id='e_amt' name='amount' min='0.01' step='0.01' required inputmode='decimal'></div>
+        <div class='field'><label for='e_amt'>Amount (৳)</label><input type='number' id='e_amt' name='amount' min='0.01' step='0.01' required inputmode='decimal'></div>
       </div>
       <div class='field'><label for='e_cat'>Type</label><select id='e_cat' name='cat' required>
         <optgroup label='Income'>$inc</optgroup><optgroup label='Expense'>$exp</optgroup></select></div>
+      " . ((int)val('SELECT COUNT(*) FROM accounts WHERE active = 1') ? "<div class='field'><label for='e_acc'>Account (into / out of)</label><select id='e_acc' name='account_id'>" . account_options(null, '— not tracked') . "</select></div>" : '') . "
       <div class='field'><label for='e_note'>Note (optional)</label><input id='e_note' name='note' maxlength='200' placeholder='e.g. Client invoice #4'></div>
       <button class='btn primary'>Add entry</button></form>";
 }
@@ -79,7 +80,7 @@ function entries_table(array $rows, bool $withDelete = true): string
     $o = "<div class='tablewrap'><table><thead><tr><th>Date</th><th>Type</th><th>Note</th><th class='r'>Amount</th>" . ($withDelete ? '<th></th>' : '') . '</tr></thead><tbody>';
     foreach ($rows as $r) {
         $sign = $r['kind'] === 'income' ? '' : '−';
-        $o .= '<tr><td class="num">' . h($r['d']) . '</td><td><span class="pill ' . ($r['kind'] === 'income' ? 'in' : 'out') . '">' . h($r['category']) . '</span></td><td>' . h($r['note'])
+        $o .= '<tr><td class="num">' . h($r['d']) . '</td><td><span class="pill ' . ($r['kind'] === 'income' ? 'in' : 'out') . '">' . h($r['category']) . '</span></td><td>' . h($r['note']) . (!empty($r['account']) ? ' <span class="muted small">· ' . h($r['account']) . '</span>' : '')
             . '</td><td class="r num">' . $sign . money((float)$r['amount']) . '</td>'
             . ($withDelete ? '<td>' . delete_button('entry_delete', (int)$r['id'], 'entry') . '</td>' : '') . '</tr>';
     }
@@ -95,4 +96,37 @@ function breakdown(array $rows, float $total): string
         $o .= "<li><span>" . h($r['category']) . "</span><span class='num'>" . money((float)$r['total']) . "</span><div class='bar'><i style='width:" . round($pct) . "%'></i></div></li>";
     }
     return $o . '</ul>';
+}
+
+/* ---------- Page building blocks: sections, pop-ups ---------- */
+
+/** Render a view in its own scope (so several sections on one page don't clash) and return its HTML. */
+function partial(string $view, array $vars = []): string
+{
+    extract($vars);
+    $embed = true;
+    ob_start();
+    require __DIR__ . "/../views/$view.php";
+    return (string)ob_get_clean();
+}
+
+/** Tabs that jump to sections further down the same page. $tabs: [id => label]. */
+function section_tabs(array $tabs): string
+{
+    $o = "<nav class='sections' aria-label='Sections on this page'>";
+    foreach ($tabs as $id => $label) $o .= "<a href='#" . h($id) . "'>" . h($label) . '</a>';
+    return $o . '</nav>';
+}
+
+/** A pop-up window (opened by modal_button). $body is trusted HTML, usually a form. */
+function modal(string $id, string $title, string $body, string $size = ''): string
+{
+    return "<dialog class='modal " . h($size) . "' id='" . h($id) . "' aria-labelledby='" . h($id) . "-t'>"
+        . "<div class='modal-head'><h2 id='" . h($id) . "-t'>" . h($title) . "</h2><button type='button' class='x' data-close aria-label='Close'>×</button></div>"
+        . "<div class='modal-body'>$body</div></dialog>";
+}
+
+function modal_button(string $id, string $label, string $class = 'btn primary'): string
+{
+    return "<button type='button' class='" . h($class) . "' data-open='" . h($id) . "'>" . h($label) . '</button>';
 }

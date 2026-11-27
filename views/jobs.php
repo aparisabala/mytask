@@ -10,34 +10,22 @@ $thisMonth = (int)val('SELECT COUNT(*) FROM jobs WHERE d BETWEEN ? AND ?', [$fro
 $week = (int)val('SELECT COUNT(*) FROM jobs WHERE d >= ?', [date('Y-m-d', strtotime('monday this week'))]);
 $reached = ($funnel['interview'] ?? 0) + ($funnel['offer'] ?? 0) + ($funnel['hired'] ?? 0);
 ?>
-<section class="page-head">
-  <p class="eyebrow">Data input</p>
-  <h1>Job and client applications</h1>
-  <p class="muted">Aim for 5 tailored applications every weekday (about 25 a week) until you have a steady contract. Track replies here so you can see what works.</p>
-</section>
-
-<div class="tiles">
-  <?= tile('This week', (string)$week, 'goal 25', $week >= 25 ? 'good' : '') ?>
-  <?= tile('This month', (string)$thisMonth, 'goal ~100') ?>
-  <?= tile('All time', (string)$total) ?>
-  <?= tile('Reached interview', $total ? round($reached / $total * 100) . '%' : '—', $reached . ' total') ?>
-</div>
-
-<div class="grid2 wide-left">
+<p class="muted">Aim for 5 tailored applications every weekday (about 25 a week) until you have a steady contract. This week: <strong><?= $week ?></strong> · this month: <?= $thisMonth ?> · <?= $total ? round($reached / $total * 100) . '% reached interview' : 'none yet' ?>.</p>
   <section class="card">
     <div class="card-head">
-      <h2>Applications</h2>
+      <h3>Applications</h3>
+      <span class="btns"><?= modal_button('m-job', '+ Application', 'btn small primary') ?><a class="btn small" href="?p=export&amp;t=jobs">CSV</a></span>
       <a class="btn small" href="?p=export&amp;t=jobs">CSV</a>
     </div>
     <div class="filters">
-      <a href="?p=jobs"<?= $status === '' ? ' aria-current="page"' : '' ?>>All <span class="num"><?= $total ?></span></a>
+      <a href="?p=goals#jobs"<?= $status === '' ? ' aria-current="page"' : '' ?>>All <span class="num"><?= $total ?></span></a>
       <?php foreach (JOB_STATUSES as $k => $lab): ?>
-        <a href="?p=jobs&amp;s=<?= $k ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= h($lab) ?> <span class="num"><?= (int)($funnel[$k] ?? 0) ?></span></a>
+        <a href="?p=goals&amp;s=<?= $k ?>"<?= $status === $k ? ' aria-current="page"' : '' ?>><?= h($lab) ?> <span class="num"><?= (int)($funnel[$k] ?? 0) ?></span></a>
       <?php endforeach; ?>
     </div>
     <?php if (!$jobs): ?><p class="empty">No applications here yet. Add the first one with the form.</p><?php else: ?>
     <div class="tablewrap"><table>
-      <thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Channel</th><th class="r">$/mo</th><th>Status</th><th>Next step</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Channel</th><th class="r">৳/mo</th><th>Status</th><th>Next step</th><th></th></tr></thead>
       <tbody><?php foreach ($jobs as $j): ?>
         <tr><td class="num"><?= h($j['d']) ?></td><td><?= h($j['company']) ?></td><td><?= h($j['role']) ?></td><td><?= h($j['channel']) ?></td>
           <td class="r num"><?= $j['rate'] !== null ? money((float)$j['rate']) : '' ?></td>
@@ -51,8 +39,9 @@ $reached = ($funnel['interview'] ?? 0) + ($funnel['offer'] ?? 0) + ($funnel['hir
     <?php endif; ?>
   </section>
 
-  <section class="card">
-    <h2>Add application</h2>
+
+
+<?php ob_start(); ?>
     <?= form_open('job_add', 'stack') ?>
       <div class="row">
         <div class="field"><label for="jd">Date</label><input type="date" id="jd" name="d" value="<?= today() ?>" required></div>
@@ -62,10 +51,9 @@ $reached = ($funnel['interview'] ?? 0) + ($funnel['offer'] ?? 0) + ($funnel['hir
       <div class="field"><label for="jr">Role</label><input id="jr" name="role" maxlength="120" placeholder="Full-stack developer (contract)"></div>
       <div class="row">
         <div class="field"><label for="jch">Channel</label><select id="jch" name="channel"><?= options(JOB_CHANNELS, 'LinkedIn') ?></select></div>
-        <div class="field"><label for="jrate">Pay ($/month)</label><input type="number" id="jrate" name="rate" min="0" step="1"></div>
+        <div class="field"><label for="jrate">Pay (৳/month)</label><input type="number" id="jrate" name="rate" min="0" step="1"></div>
       </div>
       <div class="field"><label for="jn">Next step</label><input id="jn" name="next_step" maxlength="200" placeholder="Follow up on Thursday"></div>
       <button class="btn primary">Add application</button>
     </form>
-  </section>
-</div>
+<?php echo modal('m-job', 'Add an application', (string)ob_get_clean()); ?>

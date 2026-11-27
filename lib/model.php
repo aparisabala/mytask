@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 /* ---------- Simulator (pure functions, ported from the JS version) ---------- */
 
+/**
+ * Planned income for month $m. $base = ['sure' => [36 amounts], 'future' => [36 amounts]] (index 0 = month 1):
+ * fixed and extra income are 'sure', expected future income is 'future'.
+ * Slow: future income arrives 2 months late and 25% lower. Strong: future income 20% higher. Base: as planned.
+ */
 function income_for(array $base, string $scenario, int $m): float
 {
-    $floor = $base[0];
-    $b = $base[$m - 1];
-    if ($scenario === 'strong') return round($floor + ($b - $floor) * 1.2);
-    if ($scenario === 'cons') return $m <= 2 ? $floor : round($floor + ($base[$m - 3] - $floor) * 0.75);
-    return $b;
+    $sure = $base['sure'][$m - 1];
+    if ($scenario === 'strong') return $sure + $base['future'][$m - 1] * 1.2;
+    if ($scenario === 'cons') return $sure + ($m > 2 ? $base['future'][$m - 3] * 0.75 : 0.0);
+    return $sure + $base['future'][$m - 1];
 }
 
 /**
@@ -26,7 +30,7 @@ function simulate(array $p, array $base, string $scenario, array $rules): array
         $inc = income_for($base, $scenario, $m);
         $allowance = max(0, ($inc - $rules['allowance_threshold']) * $rules['allowance_share']);
         $exp = $p['family'] + $p['personal'] + $allowance;
-        $rate = ($p['neg'] && $m >= $p['negM']) ? $p['rate2'] : $p['rate'];
+        $rate = ($p['neg'] && $m >= $p['negM']) ? min($p['rate'], $p['rate2']) : $p['rate']; // a negotiated rate never raises it
         $surplus = $inc - $exp;
         $interest = $toDebt = $toBuf = $toSave = 0.0;
         if ($debt > 0) {
@@ -51,7 +55,7 @@ function summarize(array $p, array $res): array
     foreach ($res['rows'] as $m => $r) {
         if ($free === null && $r['debt'] <= 0) $free = $m;
         if ($turn === null && $r['debt'] < $prev) $turn = $m;
-        if ($five === null && $r['inc'] >= 5000) $five = $m;
+        if ($five === null && $r['inc'] >= usd(5000)) $five = $m; // the plan's $5,000 goal
         $peak = max($peak, $r['debt']);
         $prev = $r['debt'];
     }
@@ -60,15 +64,63 @@ function summarize(array $p, array $res): array
         'interest' => $res['total_int'], 'saved' => $last['save'] + $last['buf']];
 }
 
+/* ---------- Income plan: fixed (every month), extra (one month), future (expected, from a later month) ---------- */
+
+const INCOME_KINDS = ['fixed' => 'Fixed', 'extra' => 'Extra', 'future' => 'Future'];
+
+/** Plan month (1–36) of a 'YYYY-MM' month. */
+function plan_month_of_ym(string $ym): int { return month_of_date($ym . '-01'); }
+
+/** Per plan month: fixed, extra, future and total planned income. Nothing planned means zero. */
+function income_plan_months(): array
+{
+    $out = [];
+    for ($m = 1; $m <= 36; $m++) $out[$m] = ['fixed' => 0.0, 'extra' => 0.0, 'future' => 0.0, 'total' => 0.0];
+    foreach (all('SELECT * FROM income_plan') as $r) {
+        $from = max(1, plan_month_of_ym($r['from_month']));
+        $to = $r['kind'] === 'extra' ? plan_month_of_ym($r['from_month']) : ($r['to_month'] ? plan_month_of_ym($r['to_month']) : 36);
+        for ($m = $from; $m <= min(36, $to); $m++) {
+            $out[$m][$r['kind']] += (float)$r['amount'];
+            $out[$m]['total'] += (float)$r['amount'];
+        }
+    }
+    return $out;
+}
+
+/** The model's income input: sure (fixed + extra) and future, per month, index 0 = month 1. */
 function base_incomes(): array
 {
-    return array_map('floatval', array_column(all('SELECT base_income FROM months ORDER BY m'), 'base_income'));
+    $sure = $future = [];
+    $back = lend_returns_by_month(); // money you lent, expected back
+    foreach (income_plan_months() as $m => $r) { $sure[] = $r['fixed'] + $r['extra']; $future[] = $r['future'] + $back[$m]; }
+    return ['sure' => $sure, 'future' => $future];
+}
+
+/** Planned income for one plan month (base scenario). */
+function planned_income(int $m): float { return income_plan_months()[max(1, min(36, $m))]['total']; }
+
+/**
+ * The debt the plan model starts from, taken from the Debt sheet: each debt's balance on the eve of the plan
+ * (or today, before the plan starts; or its starting amount, for a debt that began later), and the rate
+ * averaged over those balances. No debts entered means zero debt.
+ */
+function plan_debt(): array
+{
+    $eve = month_start(1)->modify('-1 day')->format('Y-m-d');
+    $asOf = min(today(), $eve);
+    $total = 0.0; $weighted = 0.0;
+    foreach (all('SELECT id, rate, opened FROM loans') as $l) {
+        $b = max(0.0, loan_balance((int)$l['id'], max($asOf, $l['opened'])));
+        $total += $b; $weighted += $b * $l['rate'];
+    }
+    return ['debt' => $total, 'rate' => $total > 0 ? $weighted / $total : 0.0];
 }
 
 function sim_params(): array
 {
+    $d = plan_debt();
     return [
-        'debt' => (float)setting('sim_debt', 17000), 'rate' => (float)setting('rate', 3.5),
+        'debt' => $d['debt'], 'rate' => $d['rate'],
         'family' => (float)setting('family', 350), 'personal' => (float)setting('personal', 80),
         'neg' => setting('negotiate', '1') === '1', 'rate2' => (float)setting('rate2', 2.5),
         'negM' => max(1, min(36, (int)setting('neg_month', 3))),
@@ -107,13 +159,91 @@ function loans_with_balance(?string $asOf = null): array
         FROM loans l WHERE l.opened <= :d ORDER BY l.rate DESC, balance DESC", ['d' => $asOf ?? today()]);
 }
 
-/** Total owed on a date, or null when no loans have been entered yet. */
-function total_debt(?string $asOf = null): ?float
+/** One loan's balance at the end of a day: starting amount + additions − principal paid. */
+function loan_balance(int $id, string $asOf): float
 {
-    if ((int)val('SELECT COUNT(*) FROM loans') === 0) return null;
+    return (float)val("SELECT l.principal
+        + COALESCE((SELECT SUM(amount) FROM loan_moves WHERE loan_id = l.id AND kind = 'charge' AND d <= :d), 0)
+        - COALESCE((SELECT SUM(amount - interest) FROM loan_moves WHERE loan_id = l.id AND kind = 'payment' AND d <= :d), 0)
+        FROM loans l WHERE l.id = :id", ['d' => $asOf, 'id' => $id]);
+}
+
+/** Interest due this month on a loan, and how much of it has been paid so far. */
+function interest_this_month(array $loan): array
+{
+    $first = date('Y-m-01');
+    $due = round(max(0, loan_balance((int)$loan['id'], date('Y-m-d', strtotime("$first -1 day")))) * $loan['rate'] / 100, 2);
+    $paid = (float)(val("SELECT SUM(interest) FROM loan_moves WHERE loan_id = ? AND kind = 'payment' AND d >= ?", [$loan['id'], $first]) ?? 0);
+    return [$due, $paid];
+}
+
+/**
+ * For loans marked "compounds": at the end of each finished calendar month, the interest due on the balance
+ * at the start of that month, minus the interest part of payments made during it, is added to the balance
+ * as an automatic record dated the month's last day. Interest starts with the first full month after "owed as of".
+ * Months already charged are kept (a later rate change doesn't rewrite them); pass $from (a date) to
+ * recalculate that month and every later one, e.g. after a payment for that month is recorded or deleted.
+ * $until defaults to the last day of last month. Returns how many records were added.
+ */
+function apply_interest(?int $loanId = null, ?string $from = null, ?string $until = null): int
+{
+    $until ??= date('Y-m-d', strtotime(date('Y-m-01') . ' -1 day'));
+    $sql = 'SELECT * FROM loans WHERE compounds = 1' . ($loanId ? ' AND id = ?' : '');
+    $added = 0;
+    foreach (all($sql, $loanId ? [$loanId] : []) as $l) {
+        $id = (int)$l['id'];
+        if ($from !== null) q('DELETE FROM loan_moves WHERE loan_id = ? AND auto = 1 AND d >= ?', [$id, date('Y-m-t', strtotime($from))]);
+        $done = array_flip(array_column(all('SELECT d FROM loan_moves WHERE loan_id = ? AND auto = 1', [$id]), 'd'));
+        $opened = new DateTimeImmutable($l['opened']);
+        $m = $opened->format('j') === '1' ? $opened : $opened->modify('first day of next month');
+        for (; $m->format('Y-m-t') <= $until; $m = $m->modify('first day of next month')) {
+            $end = $m->format('Y-m-t');
+            if (isset($done[$end])) continue;
+            $due = round(max(0, loan_balance($id, $m->modify('-1 day')->format('Y-m-d'))) * $l['rate'] / 100, 2);
+            $paid = (float)(val("SELECT SUM(interest) FROM loan_moves WHERE loan_id = ? AND kind = 'payment' AND d BETWEEN ? AND ?", [$id, $m->format('Y-m-d'), $end]) ?? 0);
+            $unpaid = round($due - $paid, 2);
+            if ($unpaid < 0.01) continue;
+            q("INSERT INTO loan_moves(loan_id, d, kind, amount, note, auto) VALUES (?, ?, 'charge', ?, ?, 1)",
+                [$id, $end, $unpaid, 'Unpaid interest for ' . $m->format('M Y')]);
+            $added++;
+        }
+    }
+    return $added;
+}
+
+/** Total owed on a date, from the Debt sheet. Zero when no debts are entered. */
+function total_debt(?string $asOf = null): float
+{
     $t = 0.0;
     foreach (loans_with_balance($asOf) as $l) $t += max(0, (float)$l['balance']);
     return $t;
+}
+
+/**
+ * Debt sheet for one plan year (1–3): per loan and month, money paid, interest, amounts added,
+ * and the balance at month end (to today for the current month; none for future months).
+ * Records dated before the plan start count in month 1, as everywhere else.
+ */
+function debt_sheet(int $year): array
+{
+    $first = ($year - 1) * 12 + 1;
+    $months = range($first, $first + 11);
+    $loans = all('SELECT * FROM loans ORDER BY rate DESC, id');
+    $flow = [];
+    foreach (all('SELECT loan_id, d, kind, amount, interest FROM loan_moves') as $r) {
+        $m = max(1, month_of_date($r['d']));
+        if ($m < $first || $m > $first + 11) continue;
+        $f = $flow[$r['loan_id']][$m] ?? ['paid' => 0.0, 'interest' => 0.0, 'added' => 0.0];
+        if ($r['kind'] === 'payment') { $f['paid'] += $r['amount']; $f['interest'] += $r['interest']; }
+        else $f['added'] += $r['amount'];
+        $flow[$r['loan_id']][$m] = $f;
+    }
+    $bal = [];
+    foreach ($months as $m) {
+        if ($m > 1 && month_start($m)->format('Y-m-d') > today()) break;
+        foreach (loans_with_balance(min(month_end($m)->format('Y-m-d'), today())) as $l) $bal[$l['id']][$m] = max(0.0, (float)$l['balance']);
+    }
+    return compact('months', 'loans', 'flow', 'bal');
 }
 
 /* ---------- Actuals and reports ---------- */
@@ -164,7 +294,7 @@ function svg_chart(array $series, int $n, array $opt = []): string
     $o = '';
     for ($v = 0; $v <= $top + 1e-9; $v += $step) {
         $yy = round($y($v), 1);
-        $lab = $v >= 1000 ? '$' . rtrim(rtrim(number_format($v / 1000, 1), '0'), '.') . 'k' : '$' . (int)$v;
+        $lab = money_short($v);
         $o .= "<line x1='$L' x2='" . ($W - $R) . "' y1='$yy' y2='$yy' class='grid'/><text x='" . ($L - 6) . "' y='" . ($yy + 4) . "' text-anchor='end'>$lab</text>";
     }
     $every = $n <= 12 ? 1 : 6;

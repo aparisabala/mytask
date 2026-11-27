@@ -7,7 +7,7 @@
   "neg": true,
   "rate2": 2.5,
   "negM": 3,
-  "start": "2026-12"
+  "start": "2027-01"
  },
  "rules": {
   "bufferShare": 0.2,

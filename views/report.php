@@ -30,19 +30,6 @@ $debtNow = total_debt();
 $firstDebt = null;
 foreach ($actDebt as $v) if ($v !== null) { $firstDebt = $v; break; }
 ?>
-<section class="page-head">
-  <p class="eyebrow">Report · months 1–<?= $upto ?> · <?= h(month_label(1)) ?> to <?= h(month_label($upto)) ?></p>
-  <h1>How it’s going</h1>
-  <p class="muted">Actual numbers from Money, Loans and Jobs, compared with the base plan using your simulator settings.</p>
-</section>
-
-<div class="tiles">
-  <?= tile('Income so far', money($incTotal), 'plan ' . money(array_sum(array_slice($tgtInc, 0, $upto)))) ?>
-  <?= tile('Debt now', money($debtNow), $firstDebt !== null && $debtNow !== null ? money($debtNow - $firstDebt, true) . ' since month 1' : 'add loans to track', 'debt') ?>
-  <?= tile('Paid to lenders', money($paid), money($intPaid) . ' was interest') ?>
-  <?= tile('Debt-free (model)', $sum['free'] ? 'Month ' . $sum['free'] : '> 36 mo', $sum['free'] ? h(month_label($sum['free'])) : '') ?>
-</div>
-
 <div class="grid2">
   <section class="card">
     <h2>Income: actual vs plan</h2>
@@ -114,12 +101,3 @@ foreach ($actDebt as $v) if ($v !== null) { $firstDebt = $v; break; }
   </section>
 </div>
 
-<section class="card">
-  <h3>Tasks by phase</h3>
-  <div class="phases">
-  <?php foreach (phases() as $ph): $tn = $td = 0;
-      for ($m = (int)$ph['from_m']; $m <= (int)$ph['to_m']; $m++) { $tn += $counts[$m][0] ?? 0; $td += $counts[$m][1] ?? 0; } ?>
-    <div class="phase"><span class="range num">Months <?= (int)$ph['from_m'] ?>–<?= (int)$ph['to_m'] ?></span><strong><?= h($ph['name']) ?></strong><?= progress($td, $tn) ?><span class="num small"><?= $td ?>/<?= $tn ?></span></div>
-  <?php endforeach; ?>
-  </div>
-</section>
