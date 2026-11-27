@@ -1,0 +1,35 @@
+1. Copy .env.example  content into .env
+2. add database name
+3. create database
+4. add composer.local.json file in base direcotry
+{
+    "require-dev": {
+        "vpx/pxcommands": "1.0"
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "./../vpx/pxcommands",
+            "options": {
+                "symlink": true
+            }
+        }
+    ]
+}
+5. composer install
+6. php artisan px:deploy --for=local --baseUrl=http://IP/project-name/public/ --name=database_name --user=root --pass= --smtp=default
+7. php artisan migrate:fresh --seed
+
+Site app (Steady Ground, moved from oldMyTask)
+- Landing page: /  ·  Log in: /login  ·  Sign up: /register  ·  after login: /home, /money, /debts, /goals, /settings
+- Code: app/Http/Controllers/Site, app/Services/Site, app/Support/Site, resources/views/site, routes/site,
+  public/css/site, public/js/site, config/site.php, app/Functions/SiteHelper.php
+- Needs MySQL / MariaDB. Every user has their own private plan (user_id on every table).
+- Admin: Registered Users is in the admin menu (admin/site/users).
+- Payment reminders are emailed through the mail server in .env: MAIL_MAILER=smtp, MAIL_HOST, MAIL_PORT
+  (465 = SSL, 587 = STARTTLS), MAIL_USERNAME, MAIL_PASSWORD, MAIL_FROM_ADDRESS. Users only turn reminders
+  on/off and choose the address (Settings → Email reminders).
+  Schedule "php artisan schedule:run" every minute (or "php artisan reminders:send" daily).
+- Bring over the old app's data once, after signing up:
+    php artisan site:import-legacy you@example.com            (reads the old "steady_ground" database)
+- Tests: php vendor/bin/phpunit   (site tests use a MySQL database "mytask_test", created automatically)

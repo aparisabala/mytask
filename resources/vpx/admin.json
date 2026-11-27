@@ -1,0 +1,5 @@
+{
+    "layout": "Admin",
+    "baseAuth": "admin",
+    "authModel": "AdminUser"
+}

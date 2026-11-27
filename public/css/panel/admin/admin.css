@@ -1,0 +1,367 @@
+/*
+ * Admin panel shell: topbar, collapsible sidebar, content area and footer.
+ * Colours and surfaces are refined in resources/views/admin/includes/theme*.blade.php.
+ */
+:root {
+    --admin-topbar-height: 70px;
+    --admin-sidebar-width: 250px;
+    --admin-sidebar-width-sm: 70px;
+    --admin-gutter: 24px;
+    --bs-body-font-size: .9rem;
+}
+
+body {
+    font-size: var(--bs-body-font-size);
+    overflow-x: hidden;
+}
+
+/* Utilities used by the admin views */
+.font-size-14 { font-size: 14px !important; }
+.font-size-15 { font-size: 15px !important; }
+.font-size-16 { font-size: 16px !important; }
+.w-sm { min-width: 95px; }
+.dropdown-menu-lg { width: 320px; }
+
+/* Tinted buttons: .btn-soft-{primary|success|info|warning|danger} */
+.btn-soft-primary { --soft-rgb: var(--bs-primary-rgb); }
+.btn-soft-success { --soft-rgb: var(--bs-success-rgb); }
+.btn-soft-info { --soft-rgb: var(--bs-info-rgb); }
+.btn-soft-warning { --soft-rgb: var(--bs-warning-rgb); }
+.btn-soft-danger { --soft-rgb: var(--bs-danger-rgb); }
+.btn[class*="btn-soft-"] {
+    background: rgba(var(--soft-rgb), .16) !important;
+    border-color: transparent !important;
+    color: rgb(var(--soft-rgb)) !important;
+    box-shadow: none !important;
+}
+.btn[class*="btn-soft-"]:hover,
+.btn[class*="btn-soft-"]:focus-visible {
+    background: rgb(var(--soft-rgb)) !important;
+    color: #fff !important;
+}
+
+/* Layout */
+#layout-wrapper {
+    min-height: 100vh;
+}
+
+.main-content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin-left: var(--admin-sidebar-width);
+    transition: margin-left .2s ease;
+}
+
+.page-content {
+    flex: 1 0 auto;
+    padding: calc(var(--admin-topbar-height) + var(--admin-gutter)) calc(var(--admin-gutter) / 2) var(--admin-gutter);
+}
+
+.page-title-box {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: var(--admin-gutter);
+}
+
+.page-title-box h4 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.footer {
+    padding: 20px calc(var(--admin-gutter) / 2);
+}
+
+.card {
+    margin-bottom: var(--admin-gutter);
+}
+
+/* Topbar */
+#page-topbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: var(--admin-sidebar-width);
+    z-index: 1002;
+    transition: left .2s ease;
+}
+
+.navbar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--admin-topbar-height);
+    padding: 0 12px 0 0;
+}
+
+.navbar-header .navbar-brand-box {
+    display: none;
+}
+
+.header-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--admin-topbar-height);
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none !important;
+    font-size: 20px;
+}
+
+.header-item > span,
+.header-item > .font-size-15 {
+    font-size: 15px;
+}
+
+.header-profile-user {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+}
+
+.noti-icon {
+    position: relative;
+}
+
+.noti-icon .badge {
+    position: absolute;
+    top: 14px;
+    right: 4px;
+    font-size: 10px;
+    line-height: 1;
+}
+
+.notification-item {
+    padding: 12px 0;
+}
+
+/* Logo */
+.navbar-brand-box {
+    display: flex;
+    align-items: center;
+    width: var(--admin-sidebar-width);
+    height: var(--admin-topbar-height);
+    padding: 0 1.5rem;
+}
+
+.logo {
+    display: block;
+    width: 100%;
+    line-height: var(--admin-topbar-height);
+}
+
+.logo-light { display: none; }
+.logo .logo-sm { display: none; }
+.logo .logo-lg { display: block; }
+
+/* Sidebar */
+.vertical-menu {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1003;
+    display: flex;
+    flex-direction: column;
+    width: var(--admin-sidebar-width);
+    transition: width .2s ease, transform .2s ease;
+}
+
+.vertical-menu > .vertical-menu-btn {
+    display: none;
+}
+
+.sidebar-menu-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+#sidebar-menu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#sidebar-menu .menu-title {
+    padding: 12px 20px;
+    pointer-events: none;
+    text-transform: uppercase;
+}
+
+#sidebar-menu ul li a {
+    position: relative;
+    display: block;
+    padding: .6rem 1.2rem;
+    font-size: .925rem;
+    white-space: nowrap;
+}
+
+#sidebar-menu ul li a i {
+    display: inline-block;
+    min-width: 1.75rem;
+    font-size: 1.2rem;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+#sidebar-menu ul li a span {
+    vertical-align: middle;
+}
+
+#sidebar-menu .has-arrow {
+    padding-right: 2.25rem;
+}
+
+#sidebar-menu .has-arrow::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1.1rem;
+    width: .45em;
+    height: .45em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform .28s cubic-bezier(.4, 0, .2, 1);
+}
+
+#sidebar-menu li.mm-active > .has-arrow::after {
+    transform: translateY(-30%) rotate(-135deg);
+}
+
+#sidebar-menu ul.sub-menu {
+    display: none;
+    padding: 0;
+}
+
+#sidebar-menu li.mm-active > ul.sub-menu {
+    display: block;
+}
+
+#sidebar-menu ul.sub-menu li a {
+    padding: .45rem 1.5rem .45rem 3.2rem;
+    font-size: .875rem;
+}
+
+#sidebar-menu ul.sub-menu ul.sub-menu li a {
+    padding-left: 4.2rem;
+    font-size: .85rem;
+}
+
+/* Collapsed (icon-only) sidebar on desktop */
+@media (min-width: 992px) {
+    body[data-sidebar-size="sm"] .main-content { margin-left: var(--admin-sidebar-width-sm); }
+    body[data-sidebar-size="sm"] #page-topbar { left: var(--admin-sidebar-width-sm); }
+    body[data-sidebar-size="sm"] .vertical-menu { width: var(--admin-sidebar-width-sm); }
+    body[data-sidebar-size="sm"] .vertical-menu .navbar-brand-box { width: var(--admin-sidebar-width-sm); padding: 0; justify-content: center; }
+    body[data-sidebar-size="sm"] .vertical-menu .logo { text-align: center; }
+    body[data-sidebar-size="sm"] .vertical-menu .logo .logo-lg { display: none; }
+    body[data-sidebar-size="sm"] .vertical-menu .logo .logo-sm { display: block; }
+    body[data-sidebar-size="sm"] .sidebar-menu-scroll { overflow: visible; }
+    body[data-sidebar-size="sm"] #sidebar-menu { padding-left: 0; padding-right: 0; }
+    body[data-sidebar-size="sm"] #sidebar-menu .menu-title,
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > a span,
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > a.has-arrow::after,
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > ul.sub-menu {
+        display: none;
+    }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li { position: relative; }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > a {
+        padding: .9rem 0;
+        margin-left: 10px;
+        margin-right: 10px;
+        text-align: center;
+    }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > a i { min-width: 0; font-size: 1.35rem; }
+
+    /* Hover fly-out: show the label next to the icon and the sub-menu below it */
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li:hover > a {
+        position: relative;
+        z-index: 2;
+        width: calc(var(--admin-sidebar-width-sm) + 190px);
+        text-align: left;
+        padding-left: 14px;
+    }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li:hover > a span {
+        display: inline;
+        padding-left: 20px;
+    }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li:hover > ul.sub-menu {
+        display: block;
+        position: absolute;
+        top: 100%;
+        left: calc(var(--admin-sidebar-width-sm) - 10px);
+        width: 200px;
+        padding: 6px 0;
+        border-radius: 0 0 12px 12px;
+        box-shadow: 0 12px 30px rgba(20, 30, 60, .25);
+    }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > ul.sub-menu li a { padding-left: 1.5rem; }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > ul.sub-menu ul.sub-menu li a { padding-left: 2.5rem; }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li > ul.sub-menu li:hover > ul.sub-menu { display: block; }
+}
+
+/* Mobile and tablet: sidebar slides in over the content */
+@media (max-width: 991.98px) {
+    .main-content { margin-left: 0; }
+    #page-topbar { left: 0; }
+    .navbar-header .navbar-brand-box {
+        display: flex;
+        width: auto;
+        padding: 0 8px 0 12px;
+    }
+    .navbar-header .navbar-brand-box .logo .logo-lg { display: none; }
+    .navbar-header .navbar-brand-box .logo .logo-sm { display: block; }
+    .vertical-menu {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+    body.sidebar-enable .vertical-menu {
+        transform: translateX(0);
+        box-shadow: 8px 0 32px rgba(20, 30, 60, .3);
+    }
+    body.sidebar-enable::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 1002;
+        background: rgba(15, 23, 42, .45);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dropdown-menu-lg { width: min(320px, calc(100vw - 24px)); }
+}
+
+/* Smooth entrance for header dropdowns and collapsed-sidebar fly-outs.
+   Uses `translate` so it doesn't fight Popper's inline `transform`. */
+@media (prefers-reduced-motion: no-preference) {
+    .dropdown-menu.show { animation: px-dropdown-in .2s cubic-bezier(.2, .8, .2, 1); }
+    body[data-sidebar-size="sm"] #sidebar-menu > ul > li:hover > ul.sub-menu { animation: px-dropdown-in .2s cubic-bezier(.2, .8, .2, 1); }
+    #sidebar-menu li.mm-active > ul.sub-menu > li { animation: px-menu-item-in .3s ease both; }
+    @keyframes px-dropdown-in {
+        from { opacity: 0; translate: 0 8px; }
+        to { opacity: 1; translate: 0 0; }
+    }
+    @keyframes px-menu-item-in {
+        from { opacity: 0; translate: -6px 0; }
+        to { opacity: 1; translate: 0 0; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-content, #page-topbar, .vertical-menu, #sidebar-menu .has-arrow::after { transition: none; }
+}
+
+@media print {
+    #page-topbar, .vertical-menu, .footer { display: none !important; }
+    .main-content { margin-left: 0 !important; }
+    .page-content { padding: 0 !important; }
+}
