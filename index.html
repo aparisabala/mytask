@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steady Ground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top">Steady Ground</a>
+  <a href="#plan">Month plan</a>
+  <a href="#sim">Debt simulator</a>
+  <a href="#streams">Income streams</a>
+  <a href="#playbooks">Playbooks</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <p class="eyebrow">A 36-month plan · Dhaka · starting December 2026</p>
+  <h1 style="margin-top:8px">Out of debt, then up to $5,000 a month</h1>
+  <p class="lede">The goal isn't to get rich quickly. It's to stop the debt from growing, build one dependable income, pay off every loan, and then add a second and third income stream slowly. Do one month at a time and tick the boxes. The page saves your progress in this browser.</p>
+
+  <div class="gap-card" aria-label="Your monthly cash flow today">
+    <div class="cell"><span class="eyebrow">Income</span><span class="v">$500</span></div>
+    <div class="cell"><span class="eyebrow">Family costs</span><span class="v">−$350</span></div>
+    <div class="cell"><span class="eyebrow">Loan interest</span><span class="v">−$600</span></div>
+    <div class="cell"><span class="eyebrow">Monthly gap</span><span class="v neg">−$450</span></div>
+    <div class="cell"><span class="eyebrow">Effective rate</span><span class="v">3.5%<small class="muted" style="font-size:.8rem">/mo</small></span></div>
+  </div>
+  <p class="callout">At about 3.5% a month (roughly 42% a year), your interest alone costs more than you earn. <b>That is why you feel so much pressure, and it isn't a personal failing.</b> No amount of hard work on the side can fix that number. Only two things can: <b>more steady income</b> and <b>a lower interest rate</b>. Months 1–6 go after both. Once your monthly surplus is bigger than the interest, the debt starts shrinking every month and the pressure eases.</p>
+</div></header>
+
+<main>
+<section id="phases"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">The shape of the 36 months</p>
+    <h2>Five phases, one job each</h2>
+    <p class="muted">Each phase has a single priority. Anything that doesn't serve that priority waits. Click a phase to jump to its first month.</p>
+  </div>
+  <div class="phases" id="phaseGrid"></div>
+</div></section>
+
+<section id="plan"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Month-by-month</p>
+    <h2>This month's work</h2>
+    <p class="muted">Pick a month, do the tasks and log what actually happened at the end. The income targets below come from the base scenario in the simulator. If you're behind, read "If you're behind" before you start worrying.</p>
+  </div>
+  <div class="planner-top">
+    <div class="field"><label for="startMonth">Plan starts</label><input type="month" id="startMonth" value="2026-12"></div>
+    <div class="overall">
+      <div style="display:flex;justify-content:space-between;font-size:.85rem"><span class="muted">Tasks completed</span><span class="num" id="overallTxt">0 / 0</span></div>
+      <div class="bar"><i id="overallBar" style="width:0%"></i></div>
+    </div>
+    <div class="backup">
+      <button type="button" class="btn" id="exportBtn">Export backup</button>
+      <label class="btn" for="importFile">Import backup</label>
+      <input type="file" id="importFile" accept=".json,application/json" class="sr-only">
+      <button type="button" class="btn ghost" id="resetBtn">Clear progress</button>
+    </div>
+  </div>
+  <div class="confirm" id="resetConfirm" hidden>
+    <span>Clear every tick, logged number and note? Export a backup first if you might want them back.</span>
+    <button type="button" class="btn danger" id="resetYes">Clear everything</button>
+    <button type="button" class="btn" id="resetNo">Keep my progress</button>
+  </div>
+  <p class="muted backup-msg" id="backupMsg" role="status"></p>
+  <div class="chips" id="chips" role="group" aria-label="Choose a month"></div>
+  <div class="chip-legend"><span>Bar under each month = tasks done</span><span><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--debt);vertical-align:middle"></i> actuals logged</span></div>
+  <div class="month" id="monthView"></div>
+</div></section>
+
+<section id="sim"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Debt simulator</p>
+    <h2>When does the debt hit zero?</h2>
+    <p class="muted">Change the numbers to see how much each lever matters. The biggest ones are how fast you get a steady contract and whether a lender agrees to cut the interest. The model keeps a small buffer before paying down debt. Once you earn above $1,000, it also gives you 10% of that extra as a "peace allowance," so the plan doesn't depend on living with nothing.</p>
+  </div>
+  <div class="sim">
+    <div class="controls">
+      <div class="field"><label for="sDebt">Total debt ($)</label><input id="sDebt" type="number" min="0" step="100" value="17000"></div>
+      <div class="row2">
+        <div class="field"><label for="sRate">Interest now (%/mo)</label><input id="sRate" type="number" min="0" step="0.1" value="3.5"></div>
+        <div class="field"><label for="sFamily">Family costs ($/mo)</label><input id="sFamily" type="number" min="0" step="10" value="350"></div>
+      </div>
+      <div class="field"><label for="sPersonal">Your own costs: internet, tools, transport ($/mo)</label><input id="sPersonal" type="number" min="0" step="10" value="80"></div>
+      <label class="toggle"><input type="checkbox" id="sNeg" checked> Lenders agree to lower interest</label>
+      <div class="row2">
+        <div class="field"><label for="sRate2">New rate (%/mo)</label><input id="sRate2" type="number" min="0" step="0.1" value="2.5"></div>
+        <div class="field"><label for="sNegM">From month</label><input id="sNegM" type="number" min="1" max="36" value="3"></div>
+      </div>
+      <div class="field"><label>Income scenario</label>
+        <div class="seg" id="scen">
+          <button type="button" data-s="cons" aria-pressed="false">Slow</button>
+          <button type="button" data-s="base" aria-pressed="true">Base</button>
+          <button type="button" data-s="strong" aria-pressed="false">Strong</button>
+        </div>
+      </div>
+      <p class="muted" style="font-size:.82rem" id="scenNote"></p>
+      <button type="button" class="btn" id="simReset">Reset to defaults</button>
+    </div>
+    <div class="chartbox">
+      <div class="results" id="results"></div>
+      <div class="legend"><span><i class="sw" style="border-color:var(--accent)"></i>Monthly income</span><span><i class="sw" style="border-top-style:dashed;border-color:var(--debt)"></i>Debt remaining</span><span><i class="sw" style="border-top-style:dotted;border-color:var(--muted)"></i>$5,000 goal</span></div>
+      <div class="svgwrap" id="svgwrap"></div>
+      <details><summary>Show the table</summary><div class="tablewrap" style="margin-top:8px"><table id="simTable"></table></div></details>
+    </div>
+  </div>
+</div></section>
+
+<section id="streams"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Your three interests, ranked</p>
+    <h2>One engine first, then add more</h2>
+    <p class="muted">All three are good ideas. Trying all three at once while in debt is why the work feels endless and the money never arrives. Here's the order to do them in, and why.</p>
+  </div>
+  <div class="streams">
+    <div class="stream"><span class="pill p1">1 · Now · Engine</span><h3>Steady remote contract</h3><p class="muted" style="font-size:.92rem">Not one of your three interests, but it's what pays for the other three. A remote client paying monthly, part-time or full-time. With Claude you can deliver like a senior developer, so sell to that level.</p><ul><li>Months 1–6: $1,000–1,500/mo</li><li>Year 2: $2,500–3,300/mo</li><li>Year 3: $3,500–4,000/mo</li></ul></div>
+    <div class="stream"><span class="pill p2">2 · Month 3+ · Bridge</span><h3>Custom software</h3><p class="muted" style="font-size:.92rem">Small fixed-price jobs at first, then one packaged offer, then a maintenance retainer. Cap it at one side client at a time so it never puts the main contract at risk.</p><ul><li>Year 1: $200–500/mo, irregular</li><li>Year 3: one retainer at $500–800/mo</li></ul></div>
+    <div class="stream"><span class="pill p2">3 · Month 2 triage · Slow build</span><h3>SaaS products</h3><p class="muted" style="font-size:.92rem">Keep the one with real users and put the rest in maintenance mode. Three hours a week, one acquisition channel. SaaS revenue compounds slowly, so it's a year-2 and year-3 income source.</p><ul><li>Year 2: $100–200 MRR</li><li>Year 3: $300–500 MRR</li></ul></div>
+    <div class="stream"><span class="pill p3">4 · Month 15 pilot · Optional</span><h3>YouTube</h3><p class="muted" style="font-size:.92rem">It usually takes 1–2 years before it pays, so it can't help with debt that costs $600 a month. Start with weekly written posts in month 9, then a 12-video pilot recording real builds you already do. The real payoff is inbound clients, not ad revenue.</p><ul><li>Judge after 12 videos (month 23)</li><li>Continue only if it brings in leads</li></ul></div>
+  </div>
+</div></section>
+
+<section id="playbooks"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Reference</p>
+    <h2>Playbooks</h2>
+  </div>
+  <div class="books">
+    <div class="book">
+      <h3>Talking to lenders</h3>
+      <p class="muted">Go in person, before a payment is late, with a written schedule. Lenders want their money back more than they want a fight.</p>
+      <div class="script">"I'm going to pay back every taka. I've made a written plan. At this interest rate I can't pay down the principal, so the loan never gets smaller. If you lower the interest to ___ (or freeze it for 6 months), I can pay ___ every month on a fixed date, and you'll get your money back faster."</div>
+      <ul>
+        <li>Offer a fixed date and a fixed amount you can actually keep.</li>
+        <li>Get any agreement written down, even as a WhatsApp message.</li>
+        <li>Only take a new loan if it is cheaper and used to close an expensive one. Never borrow to pay interest.</li>
+        <li>Pay the highest rate first. If a relationship is at risk (family, a strict lender), pay that one first instead.</li>
+      </ul>
+    </div>
+    <div class="book">
+      <h3>Where each dollar goes</h3>
+      <ol>
+        <li><b>Family costs and your own work costs.</b> Always paid first.</li>
+        <li><b>Buffer:</b> 20% of the surplus until you hold one month of expenses (~$430). This keeps a single bad month from turning into new debt.</li>
+        <li><b>Peace allowance:</b> 10% of income above $1,000. Spend it without guilt.</li>
+        <li><b>Debt:</b> everything else, highest rate first.</li>
+        <li><b>After debt-free:</b> 3, then 6 months of emergency savings, then long-term savings (DPS, savings certificates).</li>
+      </ol>
+    </div>
+    <div class="book">
+      <h3>Getting a steady remote client</h3>
+      <ul>
+        <li><b>Volume:</b> 5 tailored applications every weekday. About 2–4% turn into interviews, so expect 100+ applications.</li>
+        <li><b>Where:</b> LinkedIn (Remote, worldwide), Wellfound, We Work Remotely, Remote OK, Arc.dev, Upwork for contracts. Also Dhaka companies that serve foreign clients, as a fallback.</li>
+        <li><b>Positioning:</b> "Full-stack developer who ships production features 2–3× faster with AI tooling." Back it with your SaaS products as proof.</li>
+        <li><b>Proof:</b> a one-page site, 3 case studies, a 2-minute screen recording of a real build.</li>
+        <li><b>Keeping the client:</b> daily async updates and a weekly demo. Reliability matters more than brilliance.</li>
+      </ul>
+    </div>
+    <div class="book">
+      <h3>A sustainable week</h3>
+      <div class="week">
+        <b>Sun–Thu</b><span>Main client work: deep work in the morning, communication in the afternoon.</span>
+        <b>Daily</b><span>1 hour job search or side client (Phase 1–2), 30 min SaaS (from month 7).</span>
+        <b>Sat</b><span>Half day: side project, case studies, weekly review of the money sheet.</span>
+        <b>Fri</b><span>Off. Family, prayer, rest, walking. Protecting this day is part of the plan.</span>
+      </div>
+      <p class="muted" style="font-size:.9rem">Hard ceiling: about 50 hours a week and 7 hours of sleep. Burnout would set this plan back by months, so treat rest as part of the work.</p>
+    </div>
+    <div class="book">
+      <h3>Peace guardrails</h3>
+      <ul>
+        <li>Look at the debt number once a week, on Saturday, not every day.</li>
+        <li>Measure yourself by tasks completed, which you control, not by income, which you don't fully control.</li>
+        <li>Tell one person the full picture. Carrying it alone is what makes it unbearable.</li>
+        <li>If the pressure turns into hopelessness or thoughts of harming yourself, talk to someone that day. In Bangladesh, Kaan Pete Roi offers free, confidential emotional support.</li>
+      </ul>
+    </div>
+    <div class="book">
+      <h3>When to change course</h3>
+      <ul>
+        <li><b>Month 6, no steady contract:</b> take a full-time job at a Dhaka software company, even at $600–1,000. A fixed salary still stops the debt growing.</li>
+        <li><b>Month 12, SaaS has 0 paying users:</b> archive it and put the hours into the service offer.</li>
+        <li><b>Month 23, YouTube brought no leads:</b> stop without regret. Written posts are enough.</li>
+        <li><b>Any month, one client is over 80% of income:</b> start looking for a second retainer.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Projections are a model, not a promise. Your progress is saved in this browser. Use Export backup to keep a copy or move it to another device.</div></footer>
+
+
+<script src="js/plan-data.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
