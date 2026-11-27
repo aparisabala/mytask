@@ -1,5 +1,4 @@
-node_modules/
+# your personal data: never commit
+data/*.sqlite
+data/*.sqlite-*
 *.log
-.DS_Store
-# personal backups exported from the app
-steady-ground-backup-*.json

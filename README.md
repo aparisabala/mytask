@@ -1,48 +1,56 @@
 # Steady Ground
 
-A 36-month plan to get out of high-interest debt and build a steady $5,000/month income, as a small local web app.
+A small PHP + SQLite app for a 36-month plan: get out of high-interest debt, then build a steady $5,000/month income.
 
 ## Run it
 
-Double-click `index.html`. It works straight from disk with no server and no install.
+Double-click **`start.bat`**. It starts PHP's built-in server and opens http://localhost:8080.
+Close the black window to stop it.
 
-If your browser won't save progress when the page is opened from a file, run a local server instead:
+Or from a terminal:
 
 ```
-npm start
+php -S 127.0.0.1:8080 index.php
 ```
 
-That serves the folder at http://localhost:5173. It needs Node.js.
+Requirements: PHP 8.1+ with `pdo_sqlite` (XAMPP's PHP works). No database server and no Composer packages.
+On first run the app creates `data/steady.sqlite` and fills it with the plan.
+
+It also runs under XAMPP's Apache if you copy the folder into `htdocs`. The `.htaccess` files block
+direct access to `data/`, `lib/`, `views/` and `tests/`.
+
+## Pages
+
+| Page | What it's for |
+|---|---|
+| **Today** | Current plan month, its tasks, key numbers, quick income/expense entry |
+| **Plan** | All 36 months: tick, edit, add or delete tasks; plan vs actual; monthly review with mood |
+| **Money** | Record income by source and living costs; per-month breakdown |
+| **Loans** | Each loan with its live balance; record payments (split into interest and principal) or additions; change a rate after negotiating |
+| **Jobs** | Application tracker with weekly/monthly targets and a status funnel |
+| **Report** | Income and debt vs plan (charts), month-by-month table, income streams, costs, applications, tasks by phase; CSV exports |
+| **Simulator** | The debt model with editable inputs and scenarios; can load your real loan balance |
+| **Settings** | Plan start month, money rules, database backup, restore original tasks |
 
 ## Files
 
-| File | What it holds |
-|---|---|
-| `index.html` | Page structure and the playbook text |
-| `css/styles.css` | All styling, light and dark themes |
-| `js/plan-data.js` | **The plan itself**: monthly tasks, milestones, phases, income targets, money rules. Edit this to change the plan. |
-| `js/sim.js` | Debt and income model (pure functions, no page code) |
-| `js/app.js` | Renders the page and saves progress |
-| `tests/sim.test.js` | Tests for the model |
-
-## Your progress
-
-Ticks, logged income and debt, notes and simulator settings are saved in the browser (localStorage).
-Use **Export backup** at the top of the month plan now and then, and **Import backup** to restore it or
-move it to another device. Exported backups are git-ignored so personal numbers don't get committed.
-
-Note: if you change the number or order of tasks in a month in `plan-data.js`, saved ticks for that month
-can shift to different tasks.
-
-## How the model works
-
-Each month: income (from the chosen scenario) pays living costs, including a "peace allowance" of 10% of
-income above $1,000. Then 20% of what's left goes to a buffer until it equals one month of costs.
-The rest pays interest and principal. A negative month adds to the debt. After the debt is gone,
-the surplus is counted as savings. Rules live in `PLAN.rules` in `plan-data.js`.
-
-## Test
-
 ```
-npm test
+index.php            router (also the router script for php -S)
+lib/db.php           SQLite connection, schema, first-run seed
+lib/seed.json        the original plan: phases, months, tasks, targets
+lib/model.php        simulator, loan balances, monthly actuals, SVG charts
+lib/actions.php      all form handlers (validated, CSRF-protected), CSV export, backup
+lib/ui.php           small rendering helpers
+lib/app.php          bootstrap, constants, formatting, plan calendar
+views/*.php          one file per page, plus layout.php
+assets/app.css/.js   styles (light and dark) and two tiny behaviours
+tests/run.php        tests: php tests/run.php
 ```
+
+## Notes
+
+- Entries dated before the plan's start month count toward month 1.
+- Debt on a date = each loan's starting amount + additions − (payments − their interest part).
+- Backup: Settings → *Download database backup*. To restore, stop the app and replace `data/steady.sqlite`.
+- Your database is git-ignored so personal numbers are never committed.
+- Built for one person on their own computer: there is no login. Don't expose it to the internet as-is.
