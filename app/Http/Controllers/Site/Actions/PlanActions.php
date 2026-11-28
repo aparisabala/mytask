@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Site\Actions;
 
 use App\Http\Controllers\Site\SiteController;
-use App\Services\Site\Install;
 use App\Support\Site\Input;
 use App\Support\Site\Owner;
 use App\Support\Site\SiteDb as DB;
@@ -53,13 +52,11 @@ class PlanActions extends SiteController
         return $this->done('Review saved.');
     }
 
-    public function resetTasks()
+    /** Settings → Your data: remove every plan task (and its tick), to start the task list over. */
+    public function clearTasks()
     {
-        DB::transaction(function () {
-            Owner::table('tasks')->delete();
-            Install::seedTasks(Install::seedData());
-        });
+        Owner::table('tasks')->delete();
 
-        return $this->done('All tasks restored to the original plan. Ticks were cleared.');
+        return $this->done('All plan tasks removed. Add your own on Goals → Plan.');
     }
 }

@@ -6,13 +6,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{{ $register ? 'Sign up' : 'Log in' }} · Steady Ground</title>
+<title>{{ $register ? 'Sign up' : 'Log in' }} · {{ brand() }}</title>
 @include('site.layouts.head')
 </head>
 <body class="auth">
 <main>
   <section class="card auth-card">
-    <a class="brand" href="{{ url('/') }}">Steady Ground</a>
+    <x-site::brand :href="url('/')" />
     <h1>{{ $register ? 'Create your account' : 'Log in' }}</h1>
     @if ($register)<p class="muted small">Your own 36-month plan, private to you. Free.</p>@endif
     @if ($error)<p class="flash err" role="alert">{{ $error }}</p>@endif

@@ -1,9 +1,24 @@
 <?php
 
 /*
- * Fixed lists and rules for the site app (Steady Ground), used as config('site.*').
+ * The site app (Anchor Plan): its brand, fixed lists and rules, used as config('site.*').
  */
 return [
+    // The brand. Set the SITE_* values in .env once the domain is live (e.g. SITE_DOMAIN=anchorplan.com).
+    'brand' => [
+        'name' => env('SITE_NAME') ?: 'Anchor Plan',
+        'tagline' => env('SITE_TAGLINE') ?: 'Your 36-month way out of debt.',
+        'domain' => env('SITE_DOMAIN') ?: 'anchorplan.com',
+        'email' => env('SITE_EMAIL') ?: 'hello@'.(env('SITE_DOMAIN') ?: 'anchorplan.com'),
+        'phone' => env('SITE_PHONE', ''),
+        'address' => env('SITE_ADDRESS', ''),
+        // files under public/
+        'logo' => 'images/brand/anchor-plan-logo.svg',
+        'logo_light' => 'images/brand/anchor-plan-logo-light.svg',
+        'mark' => 'images/brand/anchor-plan-mark.svg',
+        'favicon' => 'images/brand/anchor-plan-mark-64.png',
+    ],
+
     'income_categories' => ['Main contract', 'Freelance', 'SaaS', 'YouTube', 'Temporary job', 'Money returned to me', 'Other income'],
     'expense_categories' => ['Family', 'Personal', 'Tools & internet', 'Health', 'Other expense'],
 

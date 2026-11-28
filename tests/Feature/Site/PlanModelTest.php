@@ -20,13 +20,14 @@ class PlanModelTest extends SiteTestCase
 
         $u = Users::create('New', 'new@example.com', 'long enough pw');
         Owner::as((int) $u->id, function () {
-            $this->assertSame(36, (int) $this->val('SELECT COUNT(DISTINCT m) FROM tasks WHERE user_id = ?', [uid()]), 'a new account gets tasks for every month');
+            foreach (['tasks', 'languages', 'lang_tasks', 'entries', 'loans', 'accounts', 'income_plan', 'payments', 'job_applications', 'reviews'] as $t) {
+                $this->assertSame(0, (int) $this->val("SELECT COUNT(*) FROM `$t` WHERE user_id = ?", [uid()]), "a new account starts with no $t");
+            }
+            $this->assertSame(['0', '0'], [setting('family'), setting('personal')], 'and no one else’s costs');
             $this->assertTrue(setting('start') === date('Y-m') && setting('sim_debt') === null && setting('rate') === null, 'a new plan starts this month');
-            $lang = DB::select('SELECT * FROM languages WHERE user_id = ?', [uid()]);
-            $this->assertTrue(count($lang) === 1 && $lang[0]['start'] === date('Y-m'), 'and gets its first language, starting this month');
         });
         Install::seedUser((int) $u->id);
-        $this->assertSame(1, (int) $this->val('SELECT COUNT(*) FROM languages WHERE user_id = ?', [$u->id]), 'seeding twice adds nothing');
+        $this->assertSame(12, (int) $this->val('SELECT COUNT(*) FROM settings WHERE user_id = ?', [$u->id]), 'seeding twice adds nothing');
         $this->assertSame(36, (int) $this->val('SELECT COUNT(*) FROM months'), 'and leaves the template alone');
     }
 
@@ -34,7 +35,7 @@ class PlanModelTest extends SiteTestCase
     {
         $this->signIn();
         $rate = config('site.usd_rate_default');
-        $this->assertTrue(setting('currency') === 'BDT' && (float) setting('allowance_threshold') == 1000 * $rate && (float) setting('family') == 350 * $rate, 'settings are in taka');
+        $this->assertTrue(setting('currency') === 'BDT' && (float) setting('allowance_threshold') == 1000 * $rate && (float) setting('family') == 0.0, 'settings are in taka; your costs start at zero');
         $this->assertSame('৳12,34,567', money(1234567.0));
         $this->assertSame('৳999', money(999.0));
         $this->assertSame('−৳45,000', money(-45000.0));
@@ -51,6 +52,10 @@ class PlanModelTest extends SiteTestCase
     public function test_simulator(): void
     {
         $this->signIn();
+        // the original plan's living costs, so the model's numbers stay comparable with the JS version
+        set_setting('family', (string) (350 * config('site.usd_rate_default')));
+        set_setting('personal', (string) (80 * config('site.usd_rate_default')));
+        set_setting('negotiate', '1');
         $this->assertTrue(Simulator::params()['debt'] == 0.0 && Simulator::run('base')[1]['total_int'] == 0, 'no debts means the model starts at zero');
 
         // The original plan's income curve, as fixed income, so the model's numbers stay comparable with the JS version.
@@ -110,6 +115,7 @@ class PlanModelTest extends SiteTestCase
     public function test_tasks(): void
     {
         $this->signIn();
+        $this->samplePlan();
         $id = (string) $this->val('SELECT MIN(id) FROM tasks');
         $this->act('task_toggle', ['id' => $id, 'done' => '1']);
         $this->assertSame(1, (int) $this->val('SELECT done FROM tasks WHERE id = ?', [$id]), 'task toggles on');
@@ -118,9 +124,8 @@ class PlanModelTest extends SiteTestCase
         $this->assertSame('Task added.', $this->act('task_add', ['m' => '3', 'text' => 'My own task'])[0]);
         $this->assertTrue($this->refused('task_add', ['m' => '37', 'text' => 'x']), 'month out of range rejected');
         $this->act('task_toggle', ['id' => $id, 'done' => '1']);
-        $this->act('tasks_reset', []);
-        $this->assertTrue((int) $this->val('SELECT SUM(done) FROM tasks') === 0 && (int) $this->val('SELECT COUNT(DISTINCT m) FROM tasks') === 36
-            && ! DB::table('tasks')->where('text', 'My own task')->exists(), 'reset restores tasks with no ticks');
+        $this->assertSame('All plan tasks removed. Add your own on Goals → Plan.', $this->act('tasks_clear', [])[0]);
+        $this->assertSame(0, (int) $this->val('SELECT COUNT(*) FROM tasks'), 'clearing removes every task');
         $this->assertSame('Review saved.', $this->act('review_save', ['m' => '2', 'note' => 'Okay month', 'mood' => '4'])[0]);
         $this->assertSame(4, (int) $this->val('SELECT mood FROM reviews WHERE m = 2'));
     }

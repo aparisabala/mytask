@@ -95,6 +95,22 @@ abstract class SiteTestCase extends TestCase
         return $user;
     }
 
+    /**
+     * New accounts start empty. Tests that need something to work with add the original sample plan here:
+     * a task list for every month (from seed.json) and the Chinese course, on the January 2027 timeline.
+     */
+    protected function samplePlan(): void
+    {
+        $rows = [];
+        foreach (\App\Services\Site\Install::seedData()['months'] as $m) {
+            foreach ($m['tasks'] as $i => $text) {
+                $rows[] = ['user_id' => uid(), 'm' => $m['m'], 'sort' => $i, 'text' => $text];
+            }
+        }
+        SiteDb::table('tasks')->insert($rows);
+        \App\Services\Site\Languages::create('chinese', '', '2027-01', 30);
+    }
+
     /** Posts a form to a site action route; returns the message shown afterwards as [text, 'ok'|'err'] (['', 'ok'] for none). */
     protected function act(string $route, array $fields): array
     {

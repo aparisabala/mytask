@@ -61,7 +61,7 @@ class AuthTest extends SiteTestCase
             ->assertRedirect(route('site.home'));
         $this->assertAuthenticated('web');
         $this->assertNotNull(User::first()->last_login_at, 'sign-in time recorded');
-        $this->get(route('site.home'))->assertOk()->assertSee('Steady Ground');
+        $this->get(route('site.home'))->assertOk()->assertSee('Anchor Plan');
         $this->post(route('site.register.store'), ['name' => 'Again', 'email' => 'me@example.com', 'password' => 'correct horse', 'password2' => 'correct horse'])
             ->assertRedirect(route('site.home'));
         $this->post(route('site.logout'))->assertRedirect(url('/'));

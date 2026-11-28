@@ -105,7 +105,7 @@ class Payments
         $url = (string) setting('app_url', '');
         $body = "Coming up:\n\n".implode("\n", array_map($line, $items))."\n\n"
             .($url !== '' ? 'Mark them paid in Money → Payments due: '.rtrim($url, '/')."/money#upcoming\n\n" : '')
-            ."— Steady Ground\n";
+            .'— '.brand()."\n";
 
         return [$subject, $body];
     }

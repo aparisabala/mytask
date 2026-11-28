@@ -73,7 +73,7 @@ class PaymentActions extends SiteController
         $days = config('site.remind_days_default');
         $to = Mailer::config()['to'];
         try {
-            Mailer::send($to, 'Steady Ground test email', "Email reminders work.\n\nYou'll get one email when a payment is $days days away (or whatever you set for that payment).\n\n— Steady Ground\n");
+            Mailer::send($to, brand().' test email', "Email reminders work.\n\nYou'll get one email when a payment is $days days away (or whatever you set for that payment).\n\n— ".brand()."\n");
         } catch (RuntimeException $e) {
             throw new UserError($e->getMessage());
         }

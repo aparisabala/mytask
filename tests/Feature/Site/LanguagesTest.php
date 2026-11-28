@@ -10,6 +10,7 @@ class LanguagesTest extends SiteTestCase
     public function test_languages(): void
     {
         $this->signIn();
+        $this->samplePlan(); // the Chinese course
         $zh = Languages::all()[0] ?? null;
         $this->assertTrue($zh && $zh['name'] === 'Chinese (Mandarin)' && $zh['start'] === '2027-01' && count(Languages::all()) === 1, 'Chinese added once, on the plan timeline');
         $st = Languages::stages((int) $zh['id']);
@@ -22,7 +23,7 @@ class LanguagesTest extends SiteTestCase
         $this->act('study_add', ['lang_id' => (string) $zh['id'], 'd' => date('Y-m-d', strtotime('-1 day')), 'minutes' => '30', 'words' => '', 'skill' => 'Nope', 'note' => '']);
         $pg = Languages::progress($zh);
         $this->assertTrue($pg['total'] === 55 && $pg['words'] === 8 && $pg['streak'] === 2, 'study log totals and streak');
-        $this->assertSame('', $this->val('SELECT skill FROM study_log WHERE minutes = 30'), 'unknown study type is stored blank');
+        $this->assertSame('Nope', $this->val('SELECT skill FROM study_log WHERE minutes = 30'), 'the kind of study is free text');
 
         $this->post(route('site.lang_add'), ['template' => 'generic', 'name' => 'Arabic', 'start' => '2027-06', 'daily_min' => '15'])
             ->assertRedirect(route('site.goals', ['l' => Languages::all()[1]['id'] ?? 0]).'#learn');

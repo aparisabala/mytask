@@ -62,7 +62,8 @@
     <fieldset class="seg"><legend>Type</legend>@foreach ($kinds as $k => $lab)<label><input type="radio" name="kind" value="{{ $k }}" @checked($k === 'fixed')><span>{{ $lab }}</span></label>@endforeach</fieldset>
     <ul class="muted small kinds">@foreach ($KIND_NOTE as $k => $t)<li><b>{{ $kinds[$k] }}:</b> {{ $t }}</li>@endforeach</ul>
     <div class="row"><div class="field"><label for="is">Source</label><input id="is" name="source" required maxlength="100" placeholder="e.g. Office salary, Client X"></div>
-    <div class="field"><label for="ic">Category</label><select id="ic" name="category">{{ select_options(config('site.income_categories'), 'Main contract') }}</select></div></div>
+    <div class="field"><label for="ic">Category</label><select id="ic" name="category" data-newcat="ic_new">{{ select_options(\App\Services\Site\Categories::all('income'), 'Main contract') }}<option value="__new">+ New income type…</option></select></div></div>
+    <div class="field newcat" id="ic_new"><label for="ic_newn">Name of the new type</label><input id="ic_newn" name="new_category" maxlength="60" placeholder="e.g. Rent received"></div>
     <div class="field"><label for="ia">Amount (৳ per month; for extra, the one-off amount)</label><input type="number" id="ia" name="amount" min="1" step="1" required inputmode="decimal"></div>
     <div class="row"><div class="field"><label for="if">From (or the month, for extra)</label><input type="month" id="if" name="from_month" value="{{ month_start($cm)->format('Y-m') }}" required></div>
     <div class="field"><label for="it">Until (optional)</label><input type="month" id="it" name="to_month"></div></div>

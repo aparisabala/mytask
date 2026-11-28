@@ -27,7 +27,7 @@
 </aside>
 
 <div class="page-main">
-<x-site::section-tabs :switch="true" :tabs="['plan' => 'Plan', 'email' => 'Email reminders', 'account' => 'Account', 'data' => 'Your data']" />
+<x-site::section-tabs :switch="true" :tabs="['plan' => 'Plan', 'email' => 'Email reminders', 'types' => 'Income & cost types', 'account' => 'Account', 'data' => 'Your data']" />
 
 <section class="part" id="plan"><h2 class="part-title">Plan</h2>
   <section class="card">
@@ -88,6 +88,32 @@
   </section>
 </section>
 
+<section class="part" id="types"><h2 class="part-title">Income &amp; cost types</h2>
+  @php use App\Services\Site\Categories; @endphp
+  <div class="grid2">
+    @foreach (Categories::KINDS as $kind => $label)
+      <section class="card">
+        <h2>{{ $label }} types</h2>
+        <ul class="type-list">
+          @foreach (Categories::builtIn($kind) as $c)<li><span>{{ $c }}</span><span class="muted small">built in</span></li>@endforeach
+          @foreach (Categories::custom($kind) as $c)
+            <li><span><strong>{{ $c }}</strong></span>
+              <details class="del"><summary aria-label="Remove {{ $c }}">Remove</summary><x-site::form action="category_delete"><input type="hidden" name="kind" value="{{ $kind }}"><input type="hidden" name="name" value="{{ $c }}"><button class="btn danger small">Remove “{{ $c }}”</button></x-site::form></details>
+            </li>
+          @endforeach
+        </ul>
+        <x-site::form action="category_add" class="inline">
+          <input type="hidden" name="kind" value="{{ $kind }}">
+          <label class="sr-only" for="nt{{ $kind }}">New {{ strtolower($label) }} type</label>
+          <input id="nt{{ $kind }}" name="name" maxlength="60" required placeholder="{{ $kind === 'income' ? 'e.g. Rent received' : 'e.g. School fees' }}">
+          <button class="btn small">+ Add type</button>
+        </x-site::form>
+      </section>
+    @endforeach
+  </div>
+  <p class="muted small">You can also add a new type straight from “Add income or cost”. Removing a type you added keeps the entries that already use it.</p>
+</section>
+
 <section class="part" id="data"><h2 class="part-title">Your data</h2>
   <section class="card">
     <h2>Your data</h2>
@@ -101,9 +127,9 @@
       <a class="btn small" href="{{ route('site.export', 'tasks') }}">Tasks CSV</a>
     </div>
     <h3>Reset</h3>
-    <details class="del"><summary>Restore the original task list…</summary>
-      <p class="muted small">Replaces every month’s tasks with the original plan and clears all ticks. Money, loans, jobs and reviews are kept.</p>
-      <x-site::form action="tasks_reset"><button class="btn danger">Restore original tasks</button></x-site::form>
+    <details class="del"><summary>Clear all plan tasks…</summary>
+      <p class="muted small">Removes every month’s tasks and their ticks, so you can write your task list from scratch. Money, debts, jobs, learning and reviews are kept.</p>
+      <x-site::form action="tasks_clear"><button class="btn danger">Clear all tasks</button></x-site::form>
     </details>
   </section>
 </section>

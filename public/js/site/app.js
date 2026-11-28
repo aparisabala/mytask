@@ -185,3 +185,29 @@ document.querySelectorAll('nav.sections[data-tabs]').forEach(nav => {
     if (panels.some(p => p.id === id)) { show(id); scrollTo({ top: 0 }); }
   });
 });
+
+// "Something to learn": the length and unit fields are for your own plan; the language courses are 36 months in words.
+document.querySelectorAll('form.learn-add').forEach(f => {
+  const sync = () => {
+    const own = (f.querySelector('[data-start]:checked')?.value || 'own') === 'own';
+    f.querySelectorAll('.own-only').forEach(el => { el.hidden = !own; });
+    f.querySelectorAll('.course-only').forEach(el => { el.hidden = own; });
+  };
+  f.addEventListener('change', e => { if (e.target.matches('[data-start]')) sync(); });
+  sync();
+});
+
+// Type lists (income / cost): choosing "+ New … type" shows the name field for it (and makes it required).
+document.querySelectorAll('select[data-newcat]').forEach(sel => {
+  const box = document.getElementById(sel.dataset.newcat);
+  if (!box) return;
+  const input = box.querySelector('input');
+  const sync = () => {
+    const isNew = /(^|\|)__new$/.test(sel.value);
+    box.hidden = !isNew;
+    if (input) { input.required = isNew; if (isNew) input.focus(); }
+  };
+  sel.addEventListener('change', sync);
+  box.hidden = true;
+  if (/(^|\|)__new$/.test(sel.value)) sync();
+});

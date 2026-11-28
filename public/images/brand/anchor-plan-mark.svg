@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Anchor Plan">
+  <defs>
+    <linearGradient id="ap-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14A07E"/>
+      <stop offset="1" stop-color="#0B6E56"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#ap-bg)"/>
+  <g fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="14" r="5"/>
+    <path d="M32 19v32"/>
+    <path d="M22.5 27h19"/>
+    <path d="M14.5 36.5c0 8.6 7.8 14.5 17.5 14.5s17.5-5.9 17.5-14.5"/>
+    <path d="M10.5 40.5l4-4.5 4.4 3.8"/>
+    <path d="M53.5 40.5l-4-4.5-4.4 3.8"/>
+  </g>
+</svg>

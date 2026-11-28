@@ -38,7 +38,7 @@ class Backup
     public static function dump($out): void
     {
         $pdo = DB::getPdo();
-        fwrite($out, '-- Steady Ground: your data, '.date('Y-m-d H:i')."\n-- Restore: import this file into the app's database (phpMyAdmin → Import).\n\n"
+        fwrite($out, '-- '.brand().': your data, '.date('Y-m-d H:i')."\n-- Restore: import this file into the app's database (phpMyAdmin → Import).\n\n"
             ."SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n\n");
         foreach (self::TABLES as $t) {
             $batch = [];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{{ $title }} · Steady Ground</title>
+<title>{{ $title }} · {{ brand() }}</title>
 @include('site.layouts.head')
 </head>
 <body>
@@ -34,7 +34,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="{{ route('site.home') }}">Steady Ground</a>
+    <x-site::brand :href="route('site.home')" />
     <nav class="main" aria-label="Main">
       @foreach (array_slice($nav, 0, 4, true) as $k => [$label])
         <a href="{{ route('site.'.$k) }}"@if ($k === $page) aria-current="page"@endif>{{ $label }}</a>

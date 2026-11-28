@@ -10,18 +10,18 @@ function uploadsDir()
 {
     return [
         'uploads',
-        'uploads/' . config('i.service_domain'),
-        'uploads/' . config('i.service_domain') . '/summernote',
-        "uploads/app/" . config('i.service_domain') . "/dyn",
-        "uploads/app/" . config('i.service_domain') . "/dyn/images",
+        'uploads/' . config('i.uploads_folder', config('i.service_domain')),
+        'uploads/' . config('i.uploads_folder', config('i.service_domain')) . '/summernote',
+        "uploads/app/" . config('i.uploads_folder', config('i.service_domain')) . "/dyn",
+        "uploads/app/" . config('i.uploads_folder', config('i.service_domain')) . "/dyn/images",
     ];
 }
 
 function imagePaths()
 {
     return [
-        'summernote' => 'uploads/app/' . config('i.service_domain') . '/summernote/',
-        "dyn_image" => "uploads/app/" . config('i.service_domain') . "/dyn/images/",
+        'summernote' => 'uploads/app/' . config('i.uploads_folder', config('i.service_domain')) . '/summernote/',
+        "dyn_image" => "uploads/app/" . config('i.uploads_folder', config('i.service_domain')) . "/dyn/images/",
     ];
 }
 

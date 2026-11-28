@@ -477,3 +477,36 @@ form.inline.end{justify-content:flex-end}
 .debt-sum .num{font-weight:600;font-size:1rem}
 .debt-sum .all{background:var(--debt-soft)}
 .debt-sum .all .num{color:var(--debt)}
+
+/* the logo: anchor mark + name */
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand img{width:26px;height:26px;flex:none;border-radius:7px}
+.auth-card .brand{color:var(--ink);font-size:1.05rem}
+.auth-card .brand img{width:30px;height:30px}
+
+/* Learn: the learning curve editor (one row per stage) */
+.stage-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(70px,.8fr)) minmax(0,1.4fr) auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.stage-row .wide{grid-column:1 / -2}
+.stage-row>.btns{grid-column:-2;grid-row:1 / span 2;align-self:end}
+.stage-row.add{background:var(--sunk);border-style:dashed}
+.stage-del{margin:-6px 0 4px 10px}
+@media (max-width:700px){.stage-row{grid-template-columns:repeat(3,minmax(0,1fr))}.stage-row .grow,.stage-row .wide{grid-column:1 / -1}.stage-row>.btns{grid-column:1 / -1;grid-row:auto}}
+.learn-add .seg{gap:6px}
+
+/* Home: the month and phase, just above Needs attention */
+.month-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.month-line .eyebrow{font-size:.74rem;color:var(--accent-ink)}
+
+/* a small action inside a number tile (Home → You have: + Income / cost) */
+.tile-add{all:unset;cursor:pointer;margin:0;padding:0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.tile-add:hover{color:var(--ink)}
+.tile-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* pages with the left column are wider: the header matches, so the logo lines up with the content's left edge */
+@media (min-width:1100px){body:has(.page-cols) .top>.wrap{max-width:1360px}}
+
+/* "+ New … type": the name field shows only when that option is chosen */
+.newcat[hidden]{display:none}
+.type-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.type-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:8px}
+.type-list li:nth-child(odd){background:var(--sunk)}

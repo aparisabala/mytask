@@ -54,6 +54,7 @@ class SetupTest extends SiteTestCase
     public function test_add_menu_and_tab_bar(): void
     {
         $this->signIn();
+        $this->samplePlan(); // so Goals has a study log form
         $page = $this->get(route('site.goals'))->assertOk();
         $page->assertSee('+ Add')->assertSee(route('site.money').'#m-entry', false)->assertSee(route('site.goals').'#m-job', false)
             ->assertSee('class="tabbar"', false)->assertSee('Skip to content');

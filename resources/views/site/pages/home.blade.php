@@ -1,4 +1,4 @@
-{{-- Home, made to fit the screen. Wide screens, left to right: numbers and get started | what needs doing, this month’s tasks,
+{{-- Home, made to fit the screen. Wide screens, left to right: numbers and get started | the month and phase, what needs doing, this month’s tasks,
      then one tab at a time: recent money, how it's going, over time. --}}
 @extends('site.layouts.app', ['title' => 'Home', 'page' => 'home'])
 @section('content')
@@ -8,20 +8,13 @@
   $tasks = $dashboard['tasks'];
 @endphp
 <div class="home">
-<section class="page-top">
-  <div>
-    <p class="eyebrow">Month {{ $cm }} of 36 · {{ month_label($cm) }} · {{ fx($phase['name']) }}</p>
-    <h1>{{ fx($month['title']) }}</h1>
-    @if (month_of_date(today_ymd()) < 1)<p class="muted small">Your plan starts {{ month_label(1) }}.</p>@endif
-  </div>
-  <x-site::modal-button id="m-entry" label="+ Income or cost" class="btn small primary" />
-</section>
+<h1 class="sr-only">Home</h1>
 
 <div class="page-cols">
 <aside class="page-side" aria-label="Your numbers and getting started">
 <div class="tiles compact">
   <x-site::tile label="You have" :value="$hasAccounts ? money($have) : '—'" :tone="$hasAccounts ? ($have < 0 ? 'bad' : 'good') : ''">
-    <x-slot:sub>@if ($hasAccounts)all accounts @else<a href="{{ route('site.money') }}#m-account">add accounts</a>@endif</x-slot:sub>
+    <x-slot:sub>@if ($hasAccounts)all accounts @else<a href="{{ route('site.money') }}#m-account">add accounts</a>@endif <button type="button" class="tile-add" data-open="m-entry" title="Add income or a cost">+ Income / cost</button></x-slot:sub>
   </x-site::tile>
   <x-site::tile label="You owe" :value="money($owed)" :tone="$owed > 0 ? 'debt' : ''"><x-slot:sub><a href="{{ route('site.debts') }}">see debts</a></x-slot:sub></x-site::tile>
   <x-site::tile label="Income this month" :value="money($act['income'])" :tone="$target > 0 && $act['income'] >= $target * .95 ? 'good' : ''">
@@ -60,6 +53,10 @@
 
 <div class="page-main">
 
+<div class="month-line">
+  <p class="eyebrow">Month {{ $cm }} of 36 · {{ month_label($cm) }} · {{ fx($phase['name']) }}</p>
+</div>
+
 <div class="grid2 home-now">
   <section class="card" aria-labelledby="att-t">
     <div class="card-head"><h2 id="att-t">Needs attention</h2>@if ($attention)<span class="pill {{ $attention[0][1] }}">{{ count($attention) }}</span>@endif</div>
@@ -75,9 +72,13 @@
   </section>
   <section class="card">
     <div class="card-head"><h2>This month’s tasks</h2><span class="num muted small">{{ $dashboard['doneN'] }}/{{ count($tasks) }}</span></div>
-    <x-site::progress :done="$dashboard['doneN']" :total="count($tasks)" />
-    <ul class="tasks scroll">@foreach ($tasks as $t)<x-site::task-row :t="$t" />@endforeach</ul>
-    <a class="small" href="{{ route('site.goals', ['m' => $cm]) }}#plan">All of month {{ $cm }} in Goals →</a>
+    @if ($tasks)
+      <x-site::progress :done="$dashboard['doneN']" :total="count($tasks)" />
+      <ul class="tasks scroll">@foreach ($tasks as $t)<x-site::task-row :t="$t" />@endforeach</ul>
+      <a class="small" href="{{ route('site.goals', ['m' => $cm]) }}#plan">All of month {{ $cm }} in Goals →</a>
+    @else
+      <div class="empty"><p>No tasks for this month yet. Write down the few things that move your plan forward.</p><a class="btn small primary" href="{{ route('site.goals', ['m' => $cm]) }}#plan">+ Add tasks</a></div>
+    @endif
   </section>
 </div>
 

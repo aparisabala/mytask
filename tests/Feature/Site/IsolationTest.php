@@ -22,6 +22,7 @@ class IsolationTest extends SiteTestCase
     {
         // Alice fills in a plan.
         $alice = $this->signIn('alice@example.com', 'Alice');
+        $this->samplePlan();
         DB::insert("INSERT INTO loans(user_id, lender, principal, rate, opened, notes) VALUES (?, 'Alice Lender', 90000, 3, '2027-01-01', '')", [uid()]);
         $this->act('account_add', ['name' => 'Alice Bank', 'kind' => 'bank', 'amount' => '5000', 'd' => '2027-01-01']);
         $this->act('entry_add', ['d' => today_ymd(), 'cat' => 'income|Freelance', 'amount' => '777', 'note' => 'Alice invoice', 'account_id' => '1']);

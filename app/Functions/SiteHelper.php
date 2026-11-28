@@ -11,6 +11,14 @@ use Illuminate\Support\HtmlString;
 
 const CUR = '৳';
 
+/* ---- the brand (config/site.php → brand) ---- */
+
+/** The product's name ("Anchor Plan"), or another brand value: brand('tagline'), brand('domain'). */
+function brand(string $key = 'name'): string
+{
+    return (string) config('site.brand.'.$key, '');
+}
+
 /* ---- whose data ---- */
 
 /** Id of the user whose data the site app is showing (the signed-in user). */

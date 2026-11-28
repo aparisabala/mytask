@@ -12,7 +12,7 @@ class ExportController extends SiteController
         if (! isset(Backup::EXPORTS[$what])) {
             return response('Unknown export.', 404);
         }
-        $name = 'steady-ground-'.Backup::EXPORTS[$what][1].'-'.date('Y-m-d').'.csv';
+        $name = 'anchor-plan-'.Backup::EXPORTS[$what][1].'-'.date('Y-m-d').'.csv';
 
         return response()->streamDownload(function () use ($what) {
             $out = fopen('php://output', 'w');
@@ -27,6 +27,6 @@ class ExportController extends SiteController
             $out = fopen('php://output', 'w');
             Backup::dump($out);
             fclose($out);
-        }, 'steady-ground-'.date('Y-m-d').'.sql', ['Content-Type' => 'application/sql; charset=utf-8']);
+        }, 'anchor-plan-'.date('Y-m-d').'.sql', ['Content-Type' => 'application/sql; charset=utf-8']);
     }
 }

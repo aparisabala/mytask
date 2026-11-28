@@ -83,7 +83,7 @@ class GoalsController extends SiteController
         ];
     }
 
-    /** Languages, each with a 36-month timeline (stages + exams), monthly tasks and a study log. */
+    /** What you learn: each with its own timeline and learning curve (stages, checkpoints), monthly tasks and a study log. */
     private function learn(Request $request, array $langs): array
     {
         $lid = (int) $request->query('l', $langs[0]['id'] ?? 0);
@@ -102,7 +102,8 @@ class GoalsController extends SiteController
         $stages = Languages::stages($id);
         $cur = Languages::currentMonth($lang);
         $raw = Languages::monthOf($lang, today_ymd());
-        $m = max(1, min(Languages::MONTHS, (int) $request->query('lm', $cur)));
+        $LM = Languages::months($lang);
+        $m = max(1, min($LM, (int) $request->query('lm', $cur)));
         $tasks = DB::select('SELECT * FROM lang_tasks WHERE user_id = ? AND lang_id = ? AND m = ? ORDER BY sort, id', [uid(), $id, $m]);
         $taskCounts = [];
         foreach (DB::select('SELECT m, COUNT(*) n, SUM(done) d FROM lang_tasks WHERE user_id = ? AND lang_id = ? GROUP BY m', [uid(), $id]) as $r) {
@@ -122,7 +123,8 @@ class GoalsController extends SiteController
             'tasks' => $tasks, 'doneN' => count(array_filter($tasks, fn ($t) => $t['done'])), 'taskCounts' => $taskCounts,
             'exams' => $exams,
             'log' => DB::select('SELECT * FROM study_log WHERE user_id = ? AND lang_id = ? ORDER BY d DESC, id DESC LIMIT 12', [uid(), $id]),
-            'monthLabels' => array_combine(range(1, Languages::MONTHS), array_map(fn ($i) => Languages::monthLabel($lang, $i), range(1, Languages::MONTHS))),
+            'LM' => $LM, 'unit' => (string) ($lang['unit'] ?? 'words'),
+            'monthLabels' => array_combine(range(1, $LM), array_map(fn ($i) => Languages::monthLabel($lang, $i), range(1, $LM))),
         ];
     }
 }

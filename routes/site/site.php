@@ -53,12 +53,14 @@ Route::name('site.')->middleware(SecurityHeaders::class)->group(function () {
         Route::post('plan/tasks/add', [PlanActions::class, 'addTask'])->name('task_add');
         Route::post('plan/tasks/edit', [PlanActions::class, 'editTask'])->name('task_edit');
         Route::post('plan/tasks/delete', [PlanActions::class, 'deleteTask'])->name('task_delete');
-        Route::post('plan/tasks/reset', [PlanActions::class, 'resetTasks'])->name('tasks_reset');
+        Route::post('plan/tasks/clear', [PlanActions::class, 'clearTasks'])->name('tasks_clear');
         Route::post('plan/review', [PlanActions::class, 'saveReview'])->name('review_save');
 
         // Money
         Route::post('money/entries/add', [MoneyActions::class, 'addEntry'])->name('entry_add');
         Route::post('money/entries/delete', [MoneyActions::class, 'deleteEntry'])->name('entry_delete');
+        Route::post('money/types/add', [MoneyActions::class, 'addCategory'])->name('category_add');
+        Route::post('money/types/delete', [MoneyActions::class, 'deleteCategory'])->name('category_delete');
         Route::post('money/income-plan/add', [MoneyActions::class, 'addPlannedIncome'])->name('income_plan_add');
         Route::post('money/income-plan/delete', [MoneyActions::class, 'deletePlannedIncome'])->name('income_plan_delete');
         Route::post('money/accounts/add', [MoneyActions::class, 'addAccount'])->name('account_add');
@@ -96,6 +98,12 @@ Route::name('site.')->middleware(SecurityHeaders::class)->group(function () {
         Route::post('goals/languages/add', [GoalActions::class, 'addLanguage'])->name('lang_add');
         Route::post('goals/languages/update', [GoalActions::class, 'updateLanguage'])->name('lang_update');
         Route::post('goals/languages/delete', [GoalActions::class, 'deleteLanguage'])->name('lang_delete');
+        Route::post('goals/languages/stages/add', [GoalActions::class, 'addStage'])->name('lstage_add');
+        Route::post('goals/languages/stages/update', [GoalActions::class, 'updateStage'])->name('lstage_update');
+        Route::post('goals/languages/stages/delete', [GoalActions::class, 'deleteStage'])->name('lstage_delete');
+        Route::post('goals/languages/tasks/add', [GoalActions::class, 'addLangTask'])->name('ltask_add');
+        Route::post('goals/languages/tasks/edit', [GoalActions::class, 'editLangTask'])->name('ltask_edit');
+        Route::post('goals/languages/tasks/delete', [GoalActions::class, 'deleteLangTask'])->name('ltask_delete');
         Route::post('goals/jobs/add', [GoalActions::class, 'addJob'])->name('job_add');
         Route::post('goals/jobs/status', [GoalActions::class, 'setJobStatus'])->name('job_status');
         Route::post('goals/jobs/delete', [GoalActions::class, 'deleteJob'])->name('job_delete');

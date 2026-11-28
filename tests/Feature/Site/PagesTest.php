@@ -11,6 +11,7 @@ class PagesTest extends SiteTestCase
 {
     private function addData(): void
     {
+        $this->samplePlan();
         DB::insert("INSERT INTO loans(user_id, lender, principal, rate, opened, compounds, notes) VALUES (?, 'Uncle', 500000, 3.5, '2026-06-01', 1, ''), (?, 'Bank', 200000, 2, '2026-06-01', 0, '')", [uid(), uid()]);
         DB::insert("INSERT INTO loan_moves(user_id, loan_id, d, kind, amount, interest, note) VALUES (?, 1, '2026-10-05', 'payment', 20000, 17500, 'Oct')", [uid()]);
         $this->act('account_add', ['name' => 'BRAC Bank', 'kind' => 'bank', 'amount' => '50000', 'd' => '2026-11-01']);
@@ -32,7 +33,8 @@ class PagesTest extends SiteTestCase
         $this->get(route('site.home'))->assertOk()->assertSee('Needs attention')->assertSee('36 months');
         $this->get(route('site.money'))->assertOk()->assertSee('No accounts yet');
         $this->get(route('site.debts'))->assertOk()->assertSee('No debts yet');
-        $this->get(route('site.goals'))->assertOk()->assertSee('Chinese (Mandarin)');
+        $this->get(route('site.goals'))->assertOk()->assertSee('Nothing to learn yet')->assertDontSee('Chinese (Mandarin)');
+        $this->get(route('site.home'))->assertOk()->assertSee('No tasks for this month yet');
         $this->get(route('site.settings'))->assertOk()->assertSee('Email reminders')->assertSee('tester@example.com');
     }
 

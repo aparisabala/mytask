@@ -21,14 +21,20 @@ class SetBootConfig
         $app_data = AppData::where('id',1)->select(['*'])->first();
         if(!empty($app_data) ) {
             config(['a' => $app_data]);
+            // The brand (Anchor Plan): name, domain and contact from .env (SITE_*), see config/site.php.
+            $brand = config('site.brand');
             config(['i' => [
-                    'service_name' => "Service Name",
-                    "service_domain"=> "domain.com",
-                    "address"=>"Address",
-                    "mobile_number" =>"01XXX0017454",
-                    "service_email" =>"email@domain.com",
-                    'logo'=>url('images/system/logo.png'),
-                    'favicon'=>url('images/system/favicon.png'),
+                    'service_name' => $brand['name'],
+                    'service_tagline' => $brand['tagline'],
+                    'service_domain' => $brand['domain'],
+                    // folder under public/uploads for admin uploads; stays put when the domain changes
+                    'uploads_folder' => env('SITE_UPLOADS_FOLDER', 'domain.com'),
+                    'address' => $brand['address'],
+                    'mobile_number' => $brand['phone'],
+                    'service_email' => $brand['email'],
+                    'logo' => url($brand['logo']),
+                    'logo_light' => url($brand['logo_light']),
+                    'favicon' => url($brand['favicon']),
                 ]
             ]);
             foreach (uploadsDir() as $key => $path) {

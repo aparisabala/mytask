@@ -58,7 +58,7 @@ class Mailer
         }
         try {
             Mail::raw($body, function (Message $m) use ($to, $subject) {
-                $m->from((string) config('mail.from.address'), 'Steady Ground')->to($to)->subject($subject);
+                $m->from((string) config('mail.from.address'), brand())->to($to)->subject($subject);
             });
         } catch (TransportExceptionInterface $e) {
             $msg = $e->getMessage();
