@@ -1,6 +1,6 @@
 {{-- Home, made to fit the screen. Wide screens, left to right: numbers and get started | the month and phase, what needs doing, this month’s tasks,
      then one tab at a time: recent money, how it's going, over time. --}}
-@extends('site.layouts.app', ['title' => 'Home', 'page' => 'home'])
+@extends('site.layouts.main-layout', ['title' => 'Home', 'page' => 'home'])
 @section('content')
 @php
   $attention = $overview['attention'];
@@ -40,13 +40,13 @@
         @unless ($isDone)
           <span class="btns">
             <a class="btn small{{ $loop->index === $nextStep ? ' primary' : '' }}" href="{{ $link }}">{{ $btn }}</a>
-            @if ($key === 'debts')<x-site::form action="setup" class="inline"><input type="hidden" name="step" value="no_debts"><button class="btn small link">None</button></x-site::form>@endif
+            @if ($key === 'debts')<x-site::form call="home.setup.update" class="inline"><input type="hidden" name="step" value="no_debts"><button class="btn small link">None</button></x-site::form>@endif
           </span>
         @endunless
       </li>
     @endforeach
   </ol>
-  <x-site::form action="setup" class="inline end"><button class="btn small link">Hide this checklist</button></x-site::form>
+  <x-site::form call="home.setup.update" class="inline end"><button class="btn small link">Hide this checklist</button></x-site::form>
 </details>
 @endif
 </aside>

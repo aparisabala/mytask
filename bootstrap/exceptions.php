@@ -9,24 +9,35 @@ return function (Exceptions $exceptions) {
 
     /* ---- site app (routes named site.*): form problems reopen the page with a message ---- */
     $isSite = fn ($request) => str_starts_with((string) $request->route()?->getName(), 'site.');
+    // A PX call (jQuery ajax) gets the PX "noUpdate" envelope, which PX shows in an alert; a plain form post
+    // opens the page it came from again with the message on top.
+    $refuse = function ($request, string $message) {
+        if ($request->ajax() || $request->expectsJson()) {
+            return response()->json(['success' => false, 'noUpdate' => true, 'title' => '<span class="required fs-14">'.e($message).'</span>', 'content' => '']);
+        }
 
-    // Something the person entered can't be saved: say why, and open the page they came from again.
-    $exceptions->render(function (\App\Exceptions\Site\UserError $e, $request) use ($isSite) {
+        return \App\Http\Controllers\Site\SiteController::backWith($message, 'err');
+    };
+
+    // Something the person entered can't be saved: say why.
+    $exceptions->render(function (\App\Exceptions\Site\UserError $e, $request) use ($isSite, $refuse) {
         if ($isSite($request) && $request->isMethod('post')) {
-            return \App\Http\Controllers\Site\SiteController::backWith($e->getMessage(), 'err');
+            return $refuse($request, $e->getMessage());
         }
     });
     // A form that broke a database rule (for example a value out of range).
-    $exceptions->render(function (\Illuminate\Database\QueryException $e, $request) use ($isSite) {
+    $exceptions->render(function (\Illuminate\Database\QueryException $e, $request) use ($isSite, $refuse) {
         if ($isSite($request) && $request->isMethod('post') && $request->user('web')) {
             report($e);
-            return \App\Http\Controllers\Site\SiteController::backWith('Could not save that. Please check the values and try again.', 'err');
+            return $refuse($request, 'Could not save that. Please check the values and try again.');
         }
     });
     // A form left open so long that its CSRF token (or the sign-in) expired.
-    $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) use ($isSite) {
+    $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) use ($isSite, $refuse) {
         if ($e->getStatusCode() === 419 && $isSite($request)) {
-            return \App\Http\Controllers\Site\SiteController::backWith('The form expired. Please try again.', 'err');
+            // a plain post reopens the page (with a new token); a PX call stays on the stale page
+            $ajax = $request->ajax() || $request->expectsJson();
+            return $refuse($request, $ajax ? 'The form expired. Please reload the page and try again.' : 'The form expired. Please try again.');
         }
     });
 

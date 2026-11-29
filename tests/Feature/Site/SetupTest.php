@@ -17,15 +17,15 @@ class SetupTest extends SiteTestCase
             ->assertSee(route('site.money').'#m-account', false)->assertSee(route('site.debts').'#m-debt', false);
         $this->assertSame(0, Setup::checklist()['done']);
 
-        $this->act('account_add', ['name' => 'Cash', 'kind' => 'cash', 'amount' => '100', 'd' => today_ymd()]);
-        $this->act('income_plan_add', ['kind' => 'fixed', 'source' => 'Job', 'category' => '', 'amount' => '1000', 'from_month' => '2027-01', 'to_month' => '', 'note' => '']);
-        $this->assertSame('Noted: no debts. You can still add one any time on Debts.', $this->act('setup', ['step' => 'no_debts'])[0]);
+        $this->act('money.account.store', ['name' => 'Cash', 'kind' => 'cash', 'amount' => '100', 'd' => today_ymd()]);
+        $this->act('money.income.store', ['kind' => 'fixed', 'source' => 'Job', 'category' => '', 'amount' => '1000', 'from_month' => '2027-01', 'to_month' => '', 'note' => '']);
+        $this->assertSame('Noted: no debts. You can still add one any time on Debts.', $this->act('home.setup.update', ['step' => 'no_debts'])[0]);
         $this->assertSame(3, Setup::checklist()['done'], 'accounts, income and "no debts" count as done');
-        $this->act('settings_save', ['start' => '2027-01', 'buffer_share' => '20', 'allowance_share' => '10', 'allowance_threshold' => '1000', 'usd_rate' => '122']);
+        $this->act('settings.plan.update', ['start' => '2027-01', 'buffer_share' => '20', 'allowance_share' => '10', 'allowance_threshold' => '1000', 'usd_rate' => '122']);
         $this->assertSame(4, Setup::checklist()['done'], 'saving settings confirms the start month');
         $this->get(route('site.home'))->assertSee('4/5');
 
-        $this->act('setup', []);
+        $this->act('home.setup.update', []);
         $this->assertNull(Setup::checklist(), 'the checklist can be hidden');
         $this->get(route('site.home'))->assertOk()->assertDontSee('Get started');
     }

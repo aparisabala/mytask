@@ -39,10 +39,10 @@ class SeederTest extends SiteTestCase
     public function test_save_and_load_a_plan(): void
     {
         $this->signIn('save@example.com', 'Saver');
-        $this->act('account_add', ['name' => 'Cash', 'kind' => 'cash', 'amount' => '1000', 'd' => '2027-01-01']);
-        $this->act('loan_add', ['lender' => 'Uncle', 'principal' => '5000', 'rate' => '2', 'opened' => '2027-01-02', 'account_id' => (string) $this->val("SELECT id FROM accounts WHERE name = 'Cash'")]);
-        $this->act('payment_add', ['title' => 'Uncle', 'amount' => '500', 'due' => '2027-02-01', 'repeat_kind' => 'monthly', 'remind_days' => '5', 'loan_id' => (string) $this->val("SELECT id FROM loans WHERE lender = 'Uncle'")]);
-        $this->act('category_add', ['kind' => 'expense', 'name' => 'Pet food']);
+        $this->act('money.account.store', ['name' => 'Cash', 'kind' => 'cash', 'amount' => '1000', 'd' => '2027-01-01']);
+        $this->act('debts.loan.store', ['lender' => 'Uncle', 'principal' => '5000', 'rate' => '2', 'opened' => '2027-01-02', 'account_id' => (string) $this->val("SELECT id FROM accounts WHERE name = 'Cash'")]);
+        $this->act('money.payment.store', ['title' => 'Uncle', 'amount' => '500', 'due' => '2027-02-01', 'repeat_kind' => 'monthly', 'remind_days' => '5', 'loan_id' => (string) $this->val("SELECT id FROM loans WHERE lender = 'Uncle'")]);
+        $this->act('settings.category.store', ['kind' => 'expense', 'name' => 'Pet food']);
         $user = User::where('email', 'save@example.com')->first();
         $before = PlanSnapshot::export($user);
 

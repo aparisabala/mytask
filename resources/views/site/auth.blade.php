@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <title>{{ $register ? 'Sign up' : 'Log in' }} · {{ brand() }}</title>
 @include('site.layouts.head')
+@include('site.includes.header-resource')
 </head>
 <body class="auth">
 <main>
@@ -38,6 +39,6 @@
     </p>
   </section>
 </main>
-<script src="{{ asset('js/site/app.js') }}"></script>
+@include('site.includes.footer-resource')
 </body>
 </html>

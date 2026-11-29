@@ -45,6 +45,43 @@ return [
                     'hrm'
                 ]
             ]
+        ],
+        'site' => [
+            'styles' => [
+                'cdns' => [
+                    'jqConfirm'
+                ],
+                'local' => [
+
+                ],
+                'conditional' => [
+
+                ]
+            ],
+            'scripts' => [
+                'cdns' => [
+                    'jq',
+                    'jqConfirm'
+                ],
+                'local' => [
+                    'px',
+                    'site',
+                    'site/home/calls',
+                    'site/plan/calls',
+                    'site/money/calls',
+                    'site/debts/calls',
+                    'site/goals/calls',
+                    'site/settings/calls'
+                ],
+                'conditional' => [
+                    'settings',
+                    'home',
+                    'plan',
+                    'money',
+                    'debts',
+                    'goals'
+                ]
+            ]
         ]
     ],
     'styles' => [
@@ -86,5 +123,28 @@ return [
         'admin.hrm.user.policy' => 'admin/hrm/user/policy/index',
         'admin.hrm.user.policy.modal.update-policy-item' => 'admin/hrm/user/policy/modal/update-policy-item/index',
         'admin.site.user' => 'admin/site/user/index',
+        'site.layout' => 'site/layout/index',
+        'site.settings.plan.form.update' => 'site/settings/plan/form/update/index',
+        'site.settings.email.form.update' => 'site/settings/email/form/update/index',
+        'site.settings.password.form.update' => 'site/settings/password/form/update/index',
+        'site.settings.category.form.store' => 'site/settings/category/form/store/index',
+        'site.settings.data.form.update' => 'site/settings/data/form/update/index',
+        'site.home.setup.form.update' => 'site/home/setup/form/update/index',
+        'site.plan.task.form.store' => 'site/plan/task/form/store/index',
+        'site.plan.review.form.update' => 'site/plan/review/form/update/index',
+        'site.money.entry.form.store' => 'site/money/entry/form/store/index',
+        'site.money.income.form.store' => 'site/money/income/form/store/index',
+        'site.money.account.form.store' => 'site/money/account/form/store/index',
+        'site.money.transfer.form.store' => 'site/money/transfer/form/store/index',
+        'site.money.payment.form.store' => 'site/money/payment/form/store/index',
+        'site.debts.loan.form.store' => 'site/debts/loan/form/store/index',
+        'site.debts.record.form.store' => 'site/debts/record/form/store/index',
+        'site.debts.lent.form.store' => 'site/debts/lent/form/store/index',
+        'site.debts.simulator.form.update' => 'site/debts/simulator/form/update/index',
+        'site.goals.study.form.store' => 'site/goals/study/form/store/index',
+        'site.goals.language.form.store' => 'site/goals/language/form/store/index',
+        'site.goals.stage.form.store' => 'site/goals/stage/form/store/index',
+        'site.goals.lang-task.form.store' => 'site/goals/lang-task/form/store/index',
+        'site.goals.job.form.store' => 'site/goals/job/form/store/index'
     ]
 ];

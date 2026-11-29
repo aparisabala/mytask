@@ -86,7 +86,7 @@ class PlanModelTest extends SiteTestCase
     public function test_income_plan(): void
     {
         $this->signIn();
-        $add = fn (array $f) => $this->act('income_plan_add', $f + ['category' => 'Freelance', 'note' => '', 'to_month' => '']);
+        $add = fn (array $f) => $this->act('money.income.store', $f + ['category' => 'Freelance', 'note' => '', 'to_month' => '']);
         $add(['kind' => 'fixed', 'source' => 'Job', 'amount' => '40000', 'from_month' => '2027-01', 'to_month' => '2027-06']);
         $add(['kind' => 'fixed', 'source' => 'Better job', 'amount' => '60000', 'from_month' => '2027-07']);
         $add(['kind' => 'extra', 'source' => 'Bonus', 'amount' => '25000', 'from_month' => '2027-03', 'to_month' => '2027-12']);
@@ -97,9 +97,9 @@ class PlanModelTest extends SiteTestCase
         $this->assertTrue($im[3]['extra'] == 25000.0 && $im[4]['extra'] == 0.0, 'extra income lands in one month only');
         $this->assertTrue($im[9]['future'] == 0.0 && $im[10]['future'] == 30000.0 && $im[10]['total'] == 90000.0 && IncomePlan::planned(10) == 90000.0, 'future income starts later and is counted');
         $this->assertTrue(IncomePlan::baseIncomes()['sure'][2] == 65000.0 && IncomePlan::baseIncomes()['future'][9] == 30000.0, 'model splits sure and future');
-        $this->assertTrue($this->refused('income_plan_add', ['kind' => 'fixed', 'source' => 'X', 'amount' => '1', 'from_month' => '2027-05', 'to_month' => '2027-01']), 'until before from is rejected');
-        $this->assertTrue($this->refused('income_plan_add', ['kind' => 'weekly', 'source' => 'X', 'amount' => '1', 'from_month' => '2027-05']), 'unknown income type is rejected');
-        $this->act('income_plan_delete', ['id' => (string) $this->val("SELECT id FROM income_plan WHERE source = 'Bonus'")]);
+        $this->assertTrue($this->refused('money.income.store', ['kind' => 'fixed', 'source' => 'X', 'amount' => '1', 'from_month' => '2027-05', 'to_month' => '2027-01']), 'until before from is rejected');
+        $this->assertTrue($this->refused('money.income.store', ['kind' => 'weekly', 'source' => 'X', 'amount' => '1', 'from_month' => '2027-05']), 'unknown income type is rejected');
+        $this->act('money.income.delete', ['id' => (string) $this->val("SELECT id FROM income_plan WHERE source = 'Bonus'")]);
         $this->assertEquals(0.0, IncomePlan::months()[3]['extra'], 'removing a line updates the plan');
     }
 
@@ -117,16 +117,16 @@ class PlanModelTest extends SiteTestCase
         $this->signIn();
         $this->samplePlan();
         $id = (string) $this->val('SELECT MIN(id) FROM tasks');
-        $this->act('task_toggle', ['id' => $id, 'done' => '1']);
+        $this->act('plan.task.toggle', ['id' => $id, 'done' => '1']);
         $this->assertSame(1, (int) $this->val('SELECT done FROM tasks WHERE id = ?', [$id]), 'task toggles on');
-        $this->act('task_toggle', ['id' => $id]);
+        $this->act('plan.task.toggle', ['id' => $id]);
         $this->assertSame(0, (int) $this->val('SELECT done FROM tasks WHERE id = ?', [$id]), 'and off');
-        $this->assertSame('Task added.', $this->act('task_add', ['m' => '3', 'text' => 'My own task'])[0]);
-        $this->assertTrue($this->refused('task_add', ['m' => '37', 'text' => 'x']), 'month out of range rejected');
-        $this->act('task_toggle', ['id' => $id, 'done' => '1']);
-        $this->assertSame('All plan tasks removed. Add your own on Goals → Plan.', $this->act('tasks_clear', [])[0]);
+        $this->assertSame('Task added.', $this->act('plan.task.store', ['m' => '3', 'text' => 'My own task'])[0]);
+        $this->assertTrue($this->refused('plan.task.store', ['m' => '37', 'text' => 'x']), 'month out of range rejected');
+        $this->act('plan.task.toggle', ['id' => $id, 'done' => '1']);
+        $this->assertSame('All plan tasks removed. Add your own on Goals → Plan.', $this->act('settings.data.update', [])[0]);
         $this->assertSame(0, (int) $this->val('SELECT COUNT(*) FROM tasks'), 'clearing removes every task');
-        $this->assertSame('Review saved.', $this->act('review_save', ['m' => '2', 'note' => 'Okay month', 'mood' => '4'])[0]);
+        $this->assertSame('Review saved.', $this->act('plan.review.update', ['m' => '2', 'note' => 'Okay month', 'mood' => '4'])[0]);
         $this->assertSame(4, (int) $this->val('SELECT mood FROM reviews WHERE m = 2'));
     }
 }

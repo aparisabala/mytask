@@ -9,14 +9,9 @@ use Illuminate\Http\RedirectResponse;
 abstract class SiteController extends Controller
 {
     /**
-     * Every form posts back to where it came from: show the message (if any) at the top, and open that page again.
-     * $to overrides where to go (e.g. a language that was just added).
+     * Opens the page a classic form came from (sign in, sign up, or a request refused without PX), with a message
+     * at the top. $to overrides where to go.
      */
-    protected function done(string $message = '', ?string $to = null): RedirectResponse
-    {
-        return self::backWith($message, 'ok', $to);
-    }
-
     public static function backWith(string $message, string $kind = 'ok', ?string $to = null): RedirectResponse
     {
         if ($message !== '') {

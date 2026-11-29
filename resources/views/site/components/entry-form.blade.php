@@ -1,6 +1,6 @@
 {{-- Add income or a cost. The type list has the built-in types, your own, and "+ New … type" to add one here. --}}
 @php use App\Services\Site\Categories; @endphp
-<x-site::form action="entry_add" class="stack">
+<x-site::form call="money.entry.store" class="stack">
   <div class="row">
     <div class="field"><label for="e_d">Date</label><input type="date" id="e_d" name="d" value="{{ today_ymd() }}" required></div>
     <div class="field"><label for="e_amt">Amount (৳)</label><input type="number" id="e_amt" name="amount" min="0.01" step="0.01" required inputmode="decimal"></div>

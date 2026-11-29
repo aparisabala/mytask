@@ -81,10 +81,10 @@ class AuthTest extends SiteTestCase
     public function test_password_change(): void
     {
         $user = $this->signIn('me@example.com');
-        $this->assertTrue($this->refused('password_change', ['current' => 'wrong', 'new' => 'new password 1', 'new2' => 'new password 1']), 'password change needs the current password');
-        $this->assertSame('Password changed.', $this->act('password_change', ['current' => 'tester password', 'new' => 'new password 1', 'new2' => 'new password 1'])[0]);
+        $this->assertTrue($this->refused('settings.password.update', ['current' => 'wrong', 'new' => 'new password 1', 'new2' => 'new password 1']), 'password change needs the current password');
+        $this->assertSame('Password changed.', $this->act('settings.password.update', ['current' => 'tester password', 'new' => 'new password 1', 'new2' => 'new password 1'])[0]);
         $this->assertSame($user->id, Users::attempt('me@example.com', 'new password 1', '10.0.0.3')->id, 'password changed');
-        $this->act('password_change', ['current' => 'new password 1', 'new' => ' spaced pass ', 'new2' => ' spaced pass ']);
+        $this->act('settings.password.update', ['current' => 'new password 1', 'new' => ' spaced pass ', 'new2' => ' spaced pass ']);
         $this->assertSame($user->id, Users::attempt('me@example.com', ' spaced pass ', '10.0.0.3')->id, 'passwords are kept exactly as typed');
     }
 
@@ -97,11 +97,13 @@ class AuthTest extends SiteTestCase
         $this->assertSame(['The form expired. Please try again.', 'err'], session('flash'));
     }
 
-    public function test_back_url_must_be_this_app(): void
+    /** After a save PX opens the page the form was on (without its #tab), and only ever a page of this app. */
+    public function test_after_saving_the_same_page_opens(): void
     {
         $this->signIn();
-        $this->post(route('site.task_add'), ['m' => '1', 'text' => 'x', 'back' => route('site.goals', ['m' => 1])])->assertRedirect(route('site.goals', ['m' => 1]));
-        $this->post(route('site.task_add'), ['m' => '1', 'text' => 'x', 'back' => 'https://evil.example/'])->assertRedirect(route('site.home'));
-        $this->post(route('site.task_add'), ['m' => '1', 'text' => 'x', 'back' => url('/').'.evil.example/'])->assertRedirect(route('site.home'));
+        $redirect = fn (string $from): mixed => $this->pxJson('plan.task.store', ['m' => '1', 'text' => 'x'], ['Referer' => $from])['data']['extraData']['redirect'] ?? null;
+        $this->assertSame('goals?m=1', $redirect(route('site.goals', ['m' => 1]).'#plan'));
+        $this->assertSame('home', $redirect('https://evil.example/'));
+        $this->assertSame('home', $redirect(url('/').'.evil.example/'));
     }
 }

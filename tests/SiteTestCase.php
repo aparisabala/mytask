@@ -111,14 +111,46 @@ abstract class SiteTestCase extends TestCase
         \App\Services\Site\Languages::create('chinese', '', '2027-01', 30);
     }
 
-    /** Posts a form to a site action route; returns the message shown afterwards as [text, 'ok'|'err'] (['', 'ok'] for none). */
+    /**
+     * Saves through a site PX endpoint ("money.entry.store" → route site.money.entry.store) and returns the
+     * message shown afterwards as [text, 'ok'|'err']: success → the toast; noUpdate → the alert title;
+     * validation errors → the first one.
+     *
+     * @return array{0: string, 1: string}
+     */
     protected function act(string $route, array $fields): array
     {
+        $json = $this->pxJson($route, $fields);
+        $text = fn (string $html): string => trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5));
+        if (($json['success'] ?? false) === true) {
+            return [$text((string) ($json['data']['extraData']['inflate'] ?? '')), 'ok'];
+        }
+        if (isset($json['errors'])) {
+            $first = array_values((array) $json['errors'])[0] ?? [''];
+
+            return [$text((string) (is_array($first) ? ($first[0] ?? '') : $first)), 'err'];
+        }
+
+        return [$text((string) ($json['title'] ?? '')), 'err'];
+    }
+
+    /**
+     * Posts to a site PX endpoint the way PX does (jQuery ajax, from the page in $headers['Referer'] when given)
+     * and returns its JSON envelope.
+     *
+     * @param array<string, string> $headers
+     * @return array<string, mixed>
+     */
+    protected function pxJson(string $route, array $fields, array $headers = []): array
+    {
         session()->forget('flash');
-        $this->post(route('site.'.$route), $fields)->assertRedirect();
+        $response = $this->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'] + $headers)
+            ->post(route('site.'.$route), $fields);
+        $this->flushHeaders(); // the next request in the test is a plain one again
+        $response->assertOk();
         Settings::flush();
 
-        return session('flash') ?? ['', 'ok'];
+        return (array) $response->json();
     }
 
     /** True when posting the form was refused with a message. */

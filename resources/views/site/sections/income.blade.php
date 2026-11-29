@@ -22,7 +22,7 @@
         <td>{{ $r['source'] }}@if ($r['category'] !== '') <span class="muted small">· {{ $r['category'] }}</span>@endif @if ($r['note'] !== '')<br><span class="muted small">{{ $r['note'] }}</span>@endif</td>
         <td class="small">{{ $range($r) }}</td>
         <td class="r num">{{ money((float) $r['amount']) }}@if ($r['kind'] !== 'extra')<span class="muted small">/mo</span>@endif</td>
-        <td><x-site::delete-button action="income_plan_delete" :id="(int) $r['id']" what="income line" /></td></tr>
+        <td><x-site::delete-button call="money.income.delete" :id="(int) $r['id']" what="income line" /></td></tr>
     @endforeach</tbody>
   </table></div>
   @endif
@@ -58,7 +58,7 @@
 </section>
 
 <x-site::modal id="m-income" title="Add planned income">
-  <x-site::form action="income_plan_add" class="stack">
+  <x-site::form call="money.income.store" class="stack">
     <fieldset class="seg"><legend>Type</legend>@foreach ($kinds as $k => $lab)<label><input type="radio" name="kind" value="{{ $k }}" @checked($k === 'fixed')><span>{{ $lab }}</span></label>@endforeach</fieldset>
     <ul class="muted small kinds">@foreach ($KIND_NOTE as $k => $t)<li><b>{{ $kinds[$k] }}:</b> {{ $t }}</li>@endforeach</ul>
     <div class="row"><div class="field"><label for="is">Source</label><input id="is" name="source" required maxlength="100" placeholder="e.g. Office salary, Client X"></div>

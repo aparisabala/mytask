@@ -59,12 +59,12 @@
     </div>
     <x-site::progress :done="$doneN" :total="count($tasks)" />
     @if ($tasks)
-      <ul class="tasks">@foreach ($tasks as $t)<x-site::task-row :t="$t" :editable="true" toggle="ltask_toggle" edit="ltask_edit" delete="ltask_delete" />@endforeach</ul>
+      <ul class="tasks">@foreach ($tasks as $t)<x-site::task-row :t="$t" :editable="true" toggle="goals.lang-task.toggle" edit="goals.lang-task.update" delete="goals.lang-task.delete" />@endforeach</ul>
     @else
       <p class="muted small">No tasks for this month yet.</p>
     @endif
     <details class="edit"><summary>+ Add a task</summary>
-      <x-site::form action="ltask_add" class="stack">
+      <x-site::form call="goals.lang-task.store" class="stack">
         <input type="hidden" name="lang_id" value="{{ $id }}"><input type="hidden" name="m" value="{{ $m }}">
         <div class="field"><label for="ltt">Task</label><input id="ltt" name="text" maxlength="300" required placeholder="e.g. Finish chapter 3, 20 practice problems"></div>
         <div class="seg">
@@ -84,7 +84,7 @@
     <div class="tablewrap"><table>
       <thead><tr><th>Date</th><th>What</th><th class="r">Min</th><th class="r">{{ ucfirst($u) }}</th><th>Note</th><th></th></tr></thead>
       <tbody>@foreach ($log as $r)
-        <tr><td class="num">{{ $r['d'] }}</td><td>{{ $r['skill'] }}</td><td class="r num">{{ (int) $r['minutes'] }}</td><td class="r num">{{ (int) $r['words'] ?: '' }}</td><td>{{ $r['note'] }}</td><td><x-site::delete-button action="study_delete" :id="(int) $r['id']" what="entry" /></td></tr>
+        <tr><td class="num">{{ $r['d'] }}</td><td>{{ $r['skill'] }}</td><td class="r num">{{ (int) $r['minutes'] }}</td><td class="r num">{{ (int) $r['words'] ?: '' }}</td><td>{{ $r['note'] }}</td><td><x-site::delete-button call="goals.study.delete" :id="(int) $r['id']" what="entry" /></td></tr>
       @endforeach</tbody>
     </table></div>
     @else<p class="empty">Nothing logged yet. Even 10 minutes counts; log it.</p>@endif
@@ -92,7 +92,7 @@
 </div>
 
 <x-site::modal id="m-study" :title="'Log study: '.$lang['name']">
-  <x-site::form action="study_add" class="stack"><input type="hidden" name="lang_id" value="{{ $id }}">
+  <x-site::form call="goals.study.store" class="stack"><input type="hidden" name="lang_id" value="{{ $id }}">
     <div class="row"><div class="field"><label for="sd">Date</label><input type="date" id="sd" name="d" value="{{ today_ymd() }}" required></div>
     <div class="field"><label for="smin">Minutes</label><input type="number" id="smin" name="minutes" min="1" max="1440" value="{{ (int) $lang['daily_min'] }}" required></div>
     <div class="field"><label for="sw">{{ ucfirst($u) }} done</label><input type="number" id="sw" name="words" min="0" max="100000" placeholder="0"></div></div>
@@ -106,7 +106,7 @@
   <p class="muted small">Split your {{ $LM }} months into stages. Each stage has months, a goal, a target in {{ $u }} by its end, and an optional checkpoint (an exam, a project, a test you set yourself).</p>
   @foreach ($stages as $s)
     @php $sid = (int) $s['id']; @endphp
-    <x-site::form action="lstage_update" class="stage-row">
+    <x-site::form call="goals.stage.update" class="stage-row">
       <input type="hidden" name="id" value="{{ $sid }}">
       <div class="field grow"><label for="sn{{ $sid }}">Stage</label><input id="sn{{ $sid }}" name="name" maxlength="60" value="{{ $s['name'] }}" required></div>
       <div class="field num-f"><label for="sf{{ $sid }}">From month</label><input type="number" id="sf{{ $sid }}" name="from_m" min="1" max="{{ $LM }}" value="{{ (int) $s['from_m'] }}" required></div>
@@ -116,11 +116,11 @@
       <div class="field wide"><label for="so{{ $sid }}">Goal</label><input id="so{{ $sid }}" name="goal" maxlength="500" value="{{ $s['goal'] }}" placeholder="What you can do by the end"></div>
       <span class="btns"><button class="btn small">Save</button></span>
     </x-site::form>
-    <div class="stage-del"><x-site::delete-button action="lstage_delete" :id="$sid" :what="'stage “'.$s['name'].'”'" /></div>
+    <div class="stage-del"><x-site::delete-button call="goals.stage.delete" :id="$sid" :what="'stage “'.$s['name'].'”'" /></div>
   @endforeach
   @php $next = $stages ? min($LM, (int) end($stages)['to_m'] + 1) : 1; @endphp
   <h3>Add a stage</h3>
-  <x-site::form action="lstage_add" class="stage-row add">
+  <x-site::form call="goals.stage.store" class="stage-row add">
     <input type="hidden" name="lang_id" value="{{ $id }}">
     <div class="field grow"><label for="nsn">Stage</label><input id="nsn" name="name" maxlength="60" required placeholder="e.g. Advanced"></div>
     <div class="field num-f"><label for="nsf">From month</label><input type="number" id="nsf" name="from_m" min="1" max="{{ $LM }}" value="{{ $next }}" required></div>
@@ -134,7 +134,7 @@
 </x-site::modal>
 
 <x-site::modal id="m-lang" :title="'Settings for '.$lang['name']">
-  <x-site::form action="lang_update" class="stack"><input type="hidden" name="id" value="{{ $id }}">
+  <x-site::form call="goals.language.update" class="stack"><input type="hidden" name="id" value="{{ $id }}">
     <div class="field"><label for="ln">Name</label><input id="ln" name="name" maxlength="60" value="{{ $lang['name'] }}" required></div>
     <div class="row"><div class="field"><label for="ls">Timeline starts</label><input type="month" id="ls" name="start" value="{{ $lang['start'] }}" required></div>
     <div class="field"><label for="lm">Length (months)</label><input type="number" id="lm" name="months" min="1" max="36" value="{{ $LM }}" required></div></div>
@@ -143,7 +143,7 @@
     <datalist id="learn-units-edit"><option value="lessons"><option value="chapters"><option value="words"><option value="hours"><option value="problems"><option value="projects"><option value="videos"><option value="pages"></datalist>
     <button class="btn primary">Save</button></x-site::form>
   <p class="muted small">Moving the start month shifts the whole timeline. Making it shorter removes the tasks of the months that drop off and trims the stages.</p><hr>
-  <x-site::delete-button action="lang_delete" :id="$id" :what="$lang['name'].' and its log'" />
+  <x-site::delete-button call="goals.language.delete" :id="$id" :what="$lang['name'].' and its log'" />
 </x-site::modal>
 <x-site::modal id="m-lang-add" title="Something to learn">
   @include('site.sections.lang-add-form', ['first' => false])

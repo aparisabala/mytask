@@ -1,6 +1,6 @@
 {{-- Debts: the money you owe (list, payments, history, month grid), money lent out, and when you'll be debt-free.
      Wide screens, left to right: numbers and quick actions | one section at a time. --}}
-@extends('site.layouts.app', ['title' => 'Debts', 'page' => 'debts'])
+@extends('site.layouts.main-layout', ['title' => 'Debts', 'page' => 'debts'])
 @section('content')
 <section class="page-top">
   <div>

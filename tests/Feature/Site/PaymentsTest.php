@@ -18,19 +18,19 @@ class PaymentsTest extends SiteTestCase
         $this->assertSame(['2026-12-15', '2027-12-15', '2028-12-15'], Payments::occurrences(['due' => '2026-12-15', 'repeat_kind' => 'yearly'], '2026-01-01', '2028-12-31'), 'yearly');
         $this->assertSame(['2027-03-01'], Payments::occurrences(['due' => '2027-03-01', 'repeat_kind' => 'once'], '2027-01-01', '2027-12-31'), 'once');
 
-        $this->act('payment_add', ['title' => 'Rent', 'amount' => '15000', 'due' => '2027-01-05', 'repeat_kind' => 'monthly', 'remind_days' => '10', 'note' => '']);
-        $this->act('payment_add', ['title' => 'Fee', 'amount' => '', 'due' => '2027-01-20', 'repeat_kind' => 'once', 'remind_days' => '3', 'note' => '', 'loan_id' => '999']);
+        $this->act('money.payment.store', ['title' => 'Rent', 'amount' => '15000', 'due' => '2027-01-05', 'repeat_kind' => 'monthly', 'remind_days' => '10', 'note' => '']);
+        $this->act('money.payment.store', ['title' => 'Fee', 'amount' => '', 'due' => '2027-01-20', 'repeat_kind' => 'once', 'remind_days' => '3', 'note' => '', 'loan_id' => '999']);
         $this->assertTrue($this->val("SELECT amount FROM payments WHERE title = 'Fee'") === null && $this->val("SELECT loan_id FROM payments WHERE title = 'Fee'") === null, 'payment with no amount and an unknown debt is saved safely');
         $due = fn (string $day) => array_map(fn ($o) => $o['payment']['title'].' '.$o['due'], Payments::remindersDue($day));
         $this->assertSame([], $due('2026-12-25'), 'nothing to remind 11 days before');
         $this->assertSame(['Rent 2027-01-05'], $due('2026-12-26'), 'reminder exactly 10 days before');
         $this->assertTrue($due('2027-01-16') === [] && $due('2027-01-17') === ['Fee 2027-01-20'], 'each payment uses its own reminder days');
         $rentId = (int) $this->val("SELECT id FROM payments WHERE title = 'Rent'");
-        $this->act('payment_paid', ['id' => (string) $rentId, 'due' => '2027-01-05']);
+        $this->act('money.payment.paid', ['id' => (string) $rentId, 'due' => '2027-01-05']);
         $this->assertTrue($due('2026-12-30') === [] && ! array_filter(Payments::open(10, '2027-01-01'), fn ($o) => $o['due'] === '2027-01-05'), 'paid due dates need no reminder and are not open');
         $l = array_values(array_filter(Payments::open(0, '2027-01-25'), fn ($o) => $o['payment']['title'] === 'Fee'));
         $this->assertSame(-5, $l[0]['days'] ?? null, 'unpaid past dates show as late');
-        $this->act('payment_paid', ['id' => (string) $rentId, 'due' => '2027-01-05', 'undo' => '1']);
+        $this->act('money.payment.paid', ['id' => (string) $rentId, 'due' => '2027-01-05', 'undo' => '1']);
         $this->assertCount(1, array_filter(Payments::open(10, '2027-01-01'), fn ($o) => $o['due'] === '2027-01-05'), 'undo marks it unpaid again');
         [$subj, $body] = Payments::reminderEmail(Payments::remindersDue('2026-12-26'));
         $this->assertTrue(str_contains($subj, 'Rent') && str_contains($body, '৳15,000') && str_contains($body, 'Tue 5 Jan 2027') && str_contains($body, 'in 10 days'), 'email names the payment, amount and date');
@@ -51,12 +51,12 @@ class PaymentsTest extends SiteTestCase
             $this->assertFalse(Mailer::siteReady() || Mailer::ready(), 'not ready while the site has no mail server');
             $siteMail('secret');
             $this->assertTrue(Mailer::ready() && Mailer::config()['to'] === 'tester@example.com', 'then on by default, to the account’s email');
-            $this->assertSame('Saved. Reminders go to me@example.com.', $this->act('email_save', ['reminders_on' => '1', 'remind_to' => 'me@example.com'])[0]);
-            $this->assertTrue($this->refused('email_save', ['reminders_on' => '1', 'remind_to' => 'not an email']), 'bad address refused');
+            $this->assertSame('Saved. Reminders go to me@example.com.', $this->act('settings.email.update', ['reminders_on' => '1', 'remind_to' => 'me@example.com'])[0]);
+            $this->assertTrue($this->refused('settings.email.update', ['reminders_on' => '1', 'remind_to' => 'not an email']), 'bad address refused');
             $this->assertTrue(Payments::sendDueReminders('2026-12-26') === 1 && Payments::sendDueReminders('2026-12-27') === 0, 'reminders sent once');
-            $this->assertSame('ok', $this->act('email_test', [])[1], 'test email sent');
+            $this->assertSame('ok', $this->act('settings.email.test', [])[1], 'test email sent');
             $siteMail('bad');
-            $err = $this->act('email_test', []);
+            $err = $this->act('settings.email.test', []);
             $this->assertTrue($err[1] === 'err' && str_contains($err[0], 'refused the sign-in'), 'a wrong mail password in .env gives a clear error');
             $siteMail('secret');
             usleep(300000);
@@ -68,7 +68,7 @@ class PaymentsTest extends SiteTestCase
             $this->assertTrue(str_contains($text, 'Rent') && str_contains($text, '৳15,000'), 'the reminder text arrives intact');
             $this->assertStringContainsString('Payment reminder: Rent due 5 Jan', $m0['data']);
 
-            $this->assertSame('Saved. You won’t get reminder emails.', $this->act('email_save', ['remind_to' => ''])[0]);
+            $this->assertSame('Saved. You won’t get reminder emails.', $this->act('settings.email.update', ['remind_to' => ''])[0]);
             $this->assertFalse(Mailer::ready(), 'reminders can be turned off');
         } finally {
             proc_terminate($srv);

@@ -39,7 +39,7 @@
 @if ($open)
 <x-site::modal id="m-pay" title="Record payments" size="wide">
   <p class="muted small">Fill in only the debts you paid or that grew. Leave “Of which interest” blank to use this month's interest, capped at the payment. Where unpaid interest adds up, interest not paid by the month's last day is added to the debt then.</p>
-  <x-site::form action="sheet_save" class="stack">
+  <x-site::form call="debts.record.sheet" class="stack">
     <div class="row wrap">
       <div class="field"><label for="sd">Date</label><input type="date" id="sd" name="d" value="{{ today_ymd() }}" required></div>
       @if ($hasAccounts)<div class="field"><label for="sacc">Paid from</label><select id="sacc" name="account_id">{{ \App\Services\Site\Accounts::options(null, '— not tracked') }}</select></div>@endif
@@ -78,7 +78,7 @@
       </summary>
       <div class="loan-body">
         <p class="muted small">Started {{ $l['opened'] }} at {{ money((float) $l['principal']) }}{{ $l['relationship'] !== '' ? ' · '.$l['relationship'] : '' }} · interest now about {{ money($suggest) }}/month @if ($l['notes'] !== '')<br>{!! nl2br(e($l['notes'])) !!}@endif</p>
-        <x-site::form action="move_add" class="row wrap">
+        <x-site::form call="debts.record.store" class="row wrap">
           <input type="hidden" name="loan_id" value="{{ $id }}">
           <div class="field"><label for="mk{{ $id }}">Record</label><select id="mk{{ $id }}" name="kind"><option value="payment">Payment</option><option value="charge">Added to balance</option></select></div>
           <div class="field"><label for="md{{ $id }}">Date</label><input type="date" id="md{{ $id }}" name="d" value="{{ today_ymd() }}" required></div>
@@ -96,11 +96,11 @@
             <tr><td class="num">{{ $mv['d'] }}</td><td>{{ $mv['kind'] === 'payment' ? 'Payment' : ($mv['auto'] ? 'Unpaid interest' : 'Added') }}</td>
               <td class="r num">{{ money((float) $mv['amount']) }}</td><td class="r num">{{ $mv['kind'] === 'payment' ? money((float) $mv['interest']) : '—' }}</td>
               <td class="r num">{{ $mv['kind'] === 'payment' ? money($mv['amount'] - $mv['interest']) : '+'.money((float) $mv['amount']) }}</td>
-              <td>{{ $mv['note'] }}</td><td>@if ($mv['auto'])<span class="muted small" title="Added automatically at month end">auto</span>@else<x-site::delete-button action="move_delete" :id="(int) $mv['id']" what="record" />@endif</td></tr>
+              <td>{{ $mv['note'] }}</td><td>@if ($mv['auto'])<span class="muted small" title="Added automatically at month end">auto</span>@else<x-site::delete-button call="debts.record.delete" :id="(int) $mv['id']" what="record" />@endif</td></tr>
           @endforeach</tbody></table></div>
         @endif
         <details class="edit"><summary>Edit or delete this debt (name, rate, notes)</summary>
-          <x-site::form action="loan_update" class="row wrap">
+          <x-site::form call="debts.loan.update" class="row wrap">
             <input type="hidden" name="id" value="{{ $id }}">
             <div class="field"><label for="ul{{ $id }}">Lender</label><input id="ul{{ $id }}" name="lender" value="{{ $l['lender'] }}" required></div>
             <div class="field"><label for="ur{{ $id }}">Rate (%/month)</label><input type="number" id="ur{{ $id }}" name="rate" min="0" max="100" step="0.01" value="{{ $l['rate'] }}" required></div>
@@ -110,7 +110,7 @@
             <label class="check"><input type="checkbox" name="compounds" value="1" @checked($l['compounds'])> Unpaid interest is added to what I owe</label>
             <button class="btn">Save</button>
           </x-site::form>
-          <x-site::delete-button action="loan_delete" :id="$id" what="debt and its history" />
+          <x-site::delete-button call="debts.loan.delete" :id="$id" what="debt and its history" />
         </details>
       </div>
     </details>
@@ -159,7 +159,7 @@
 </section>
 
 <x-site::modal id="m-debt" title="Add a debt">
-  <x-site::form action="loan_add" class="stack">
+  <x-site::form call="debts.loan.store" class="stack">
     <div class="row"><div class="field"><label for="nl">Lender</label><input id="nl" name="lender" required maxlength="100" placeholder="Name or initials"></div>
     <div class="field"><label for="nx">Relationship</label><input id="nx" name="relationship" maxlength="100" placeholder="Family, friend, moneylender…"></div></div>
     <div class="row"><div class="field"><label for="np">You owe now (৳)</label><input type="number" id="np" name="principal" min="0" step="0.01" required inputmode="decimal"></div>

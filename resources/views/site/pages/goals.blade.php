@@ -1,6 +1,6 @@
 {{-- Goals: the 36-month plan (tasks per month), job and client applications, and what you're learning.
      Wide screens, left to right: numbers and quick actions | one section at a time. --}}
-@extends('site.layouts.app', ['title' => 'Goals', 'page' => 'goals'])
+@extends('site.layouts.main-layout', ['title' => 'Goals', 'page' => 'goals'])
 @section('content')
 <section class="page-top">
   <div>

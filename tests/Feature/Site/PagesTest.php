@@ -14,17 +14,62 @@ class PagesTest extends SiteTestCase
         $this->samplePlan();
         DB::insert("INSERT INTO loans(user_id, lender, principal, rate, opened, compounds, notes) VALUES (?, 'Uncle', 500000, 3.5, '2026-06-01', 1, ''), (?, 'Bank', 200000, 2, '2026-06-01', 0, '')", [uid(), uid()]);
         DB::insert("INSERT INTO loan_moves(user_id, loan_id, d, kind, amount, interest, note) VALUES (?, 1, '2026-10-05', 'payment', 20000, 17500, 'Oct')", [uid()]);
-        $this->act('account_add', ['name' => 'BRAC Bank', 'kind' => 'bank', 'amount' => '50000', 'd' => '2026-11-01']);
-        $this->act('account_add', ['name' => 'bKash', 'kind' => 'mobile', 'amount' => '1000', 'd' => '2026-11-01']);
-        $this->act('entry_add', ['d' => today_ymd(), 'cat' => 'income|Freelance', 'amount' => '20000', 'note' => 'Invoice <b>#4</b>', 'account_id' => '1']);
-        $this->act('entry_add', ['d' => today_ymd(), 'cat' => 'expense|Family', 'amount' => '3000', 'note' => '', 'account_id' => '']);
-        $this->act('income_plan_add', ['kind' => 'fixed', 'source' => 'Job', 'category' => 'Main contract', 'amount' => '60000', 'from_month' => '2026-10', 'to_month' => '', 'note' => '']);
-        $this->act('payment_add', ['title' => 'Rent', 'amount' => '15000', 'due' => today_ymd(), 'repeat_kind' => 'monthly', 'remind_days' => '10', 'note' => '', 'loan_id' => '1']);
-        $this->act('lend_add', ['borrower' => 'Karim', 'amount' => '10000', 'rate' => '2', 'lent_on' => '2026-08-01', 'due' => '2026-10-01', 'note' => '', 'account_id' => '1']);
-        $this->act('job_add', ['d' => today_ymd(), 'company' => 'Acme', 'role' => 'Dev', 'channel' => 'LinkedIn', 'status' => 'applied', 'rate' => '', 'next_step' => '']);
+        $this->act('money.account.store', ['name' => 'BRAC Bank', 'kind' => 'bank', 'amount' => '50000', 'd' => '2026-11-01']);
+        $this->act('money.account.store', ['name' => 'bKash', 'kind' => 'mobile', 'amount' => '1000', 'd' => '2026-11-01']);
+        $this->act('money.entry.store', ['d' => today_ymd(), 'cat' => 'income|Freelance', 'amount' => '20000', 'note' => 'Invoice <b>#4</b>', 'account_id' => '1']);
+        $this->act('money.entry.store', ['d' => today_ymd(), 'cat' => 'expense|Family', 'amount' => '3000', 'note' => '', 'account_id' => '']);
+        $this->act('money.income.store', ['kind' => 'fixed', 'source' => 'Job', 'category' => 'Main contract', 'amount' => '60000', 'from_month' => '2026-10', 'to_month' => '', 'note' => '']);
+        $this->act('money.payment.store', ['title' => 'Rent', 'amount' => '15000', 'due' => today_ymd(), 'repeat_kind' => 'monthly', 'remind_days' => '10', 'note' => '', 'loan_id' => '1']);
+        $this->act('debts.lent.store', ['borrower' => 'Karim', 'amount' => '10000', 'rate' => '2', 'lent_on' => '2026-08-01', 'due' => '2026-10-01', 'note' => '', 'account_id' => '1']);
+        $this->act('goals.job.store', ['d' => today_ymd(), 'company' => 'Acme', 'role' => 'Dev', 'channel' => 'LinkedIn', 'status' => 'applied', 'rate' => '', 'next_step' => '']);
         $lang = (string) $this->val('SELECT id FROM languages LIMIT 1');
-        $this->act('study_add', ['lang_id' => $lang, 'd' => today_ymd(), 'minutes' => '20', 'words' => '5', 'skill' => 'Vocabulary', 'note' => '']);
-        $this->act('review_save', ['m' => '1', 'note' => 'ok', 'mood' => '3']);
+        $this->act('goals.study.store', ['lang_id' => $lang, 'd' => today_ymd(), 'minutes' => '20', 'words' => '5', 'skill' => 'Vocabulary', 'note' => '']);
+        $this->act('plan.review.update', ['m' => '1', 'note' => 'ok', 'mood' => '3']);
+    }
+
+    /** The site panel loads jQuery, then the PX helper, then app.js and the page's PX call scripts. */
+    public function test_pages_load_jquery_and_px(): void
+    {
+        $this->signIn();
+        $html = (string) $this->get(route('site.settings'))->assertOk()->getContent();
+        $this->assertStringContainsString('<meta name="_token"', $html, 'PX sends the CSRF token from this tag');
+        $order = ['jquery.min.js', 'js/px/px.js', 'js/site/app.js', 'js/site/settings/calls/settingPlanUpdate.js'];
+        $at = array_map(fn ($src) => strpos($html, $src), $order);
+        $this->assertNotContains(false, $at, 'every script is on the page');
+        $this->assertSame($at, array_values(array_unique($at)), 'no script twice');
+        $sorted = $at;
+        sort($sorted);
+        $this->assertSame($sorted, $at, 'jQuery, then PX, then the page scripts');
+        // (the email form only shows once the site has a mail server)
+        foreach (['frmSettingPlanUpdate', 'frmUserPasswordUpdate', 'frmTaskDataUpdate'] as $form) {
+            $this->assertStringContainsString('id="'.$form.'"', $html);
+        }
+    }
+
+    /**
+     * Every form on the signed-in pages saves through PX (only Sign out, which leaves the app, posts the classic
+     * way), each has its own id, and
+     * the JS file that wires up its class (frm-<group>-<form>-<action>) is on the page.
+     */
+    public function test_every_form_is_a_px_form(): void
+    {
+        $this->signIn();
+        $this->addData();
+        // (Settings gives its forms fixed ids; see test_pages_load_jquery_and_px.)
+        foreach (['home', 'money', 'money?a=1', 'debts', 'goals', 'goals?m=2'] as $page) {
+            $html = (string) $this->get(url($page))->assertOk()->getContent();
+            preg_match_all('/<form[^>]+method="post"[^>]*>/i', $html, $classic);
+            $this->assertSame(1, count($classic[0]), "$page: only Sign out posts the classic way");
+            $this->assertStringContainsString('class="signout"', $classic[0][0]);
+            preg_match_all('/<form id="([^"]+)" class="frm-([a-z-]+)-([a-z]+)\b/', $html, $forms, PREG_SET_ORDER);
+            $this->assertNotEmpty($forms, "$page has PX forms");
+            $ids = array_column($forms, 1);
+            $this->assertSame($ids, array_values(array_unique($ids)), "$page: every form has its own id");
+            foreach ($forms as [, , $group]) {
+                $folder = 'js/site/'.explode('-', $group)[0].'/calls/';
+                $this->assertStringContainsString($folder, $html, "$page loads $folder");
+            }
+        }
     }
 
     public function test_pages_render_empty(): void
@@ -56,10 +101,10 @@ class PagesTest extends SiteTestCase
     {
         $this->signIn();
         $back = route('site.money', ['m' => 3]);
-        $this->post(route('site.entry_add'), ['d' => today_ymd(), 'cat' => 'income|SaaS', 'amount' => '5', 'back' => $back])->assertRedirect($back);
+        $saved = $this->pxJson('money.entry.store', ['d' => today_ymd(), 'cat' => 'income|SaaS', 'amount' => '5'], ['Referer' => $back]);
+        $this->assertSame('money?m=3', $saved['data']['extraData']['redirect'] ?? null);
         $this->get($back)->assertSee('Income added.');
-        $this->post(route('site.entry_add'), ['d' => today_ymd(), 'cat' => 'income|Nope', 'amount' => '5', 'back' => $back])->assertRedirect($back);
-        $this->get($back)->assertSee('Choose a type from the list.');
+        $this->assertSame(['Choose a type from the list.', 'err'], $this->act('money.entry.store', ['d' => today_ymd(), 'cat' => 'income|Nope', 'amount' => '5']));
     }
 
     public function test_downloads(): void

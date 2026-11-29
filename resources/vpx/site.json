@@ -1,0 +1,5 @@
+{
+    "layout": "BlankTheme",
+    "baseAuth": "web",
+    "authModel": "User"
+}

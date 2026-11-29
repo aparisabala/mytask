@@ -510,3 +510,19 @@ form.inline.end{justify-content:flex-end}
 .type-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .type-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:8px}
 .type-list li:nth-child(odd){background:var(--sunk)}
+
+/* ---- PX helper (jQuery + PX calls): saving overlay, field errors, alerts, result boxes ---- */
+.theGlobalLoader{display:none;position:fixed;inset:0;z-index:40;background:rgb(0 0 0 / .08);cursor:progress}
+.px-inflate{position:fixed;z-index:41;right:12px;bottom:84px;width:min(320px,calc(100vw - 24px))}
+.px-inflate .alert{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-weight:500;box-shadow:0 8px 24px rgb(0 0 0 / .15)}
+.px-inflate .alert-danger{background:var(--debt-soft);color:var(--bad)}
+.errorBase{display:none;position:fixed;inset:0;z-index:42;overflow-y:auto;padding:16px;background:var(--surface);color:var(--ink)}
+.errorBase #errorHeader{display:flex;justify-content:flex-end}
+label span.required,em.invalid-feedback{display:block;margin-top:2px;color:var(--bad);font-size:.82rem;font-weight:500;font-style:normal}
+input.is-invalid,select.is-invalid,textarea.is-invalid{border-color:var(--bad)}
+.jconfirm .jconfirm-box{background:var(--surface);color:var(--ink);border-radius:12px}
+.jconfirm .jconfirm-box .jconfirm-title-c,.jconfirm .jconfirm-box .jconfirm-content{color:var(--ink)}
+.jconfirm .jconfirm-box .jconfirm-buttons .btn{border-radius:8px;padding:6px 14px;border:1px solid var(--line);background:var(--sunk);color:var(--ink)}
+.jconfirm .jconfirm-box .jconfirm-buttons .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.jconfirm .jconfirm-box .jconfirm-buttons .btn-danger{background:transparent;color:var(--bad)}
+.jconfirm .required{color:var(--bad)!important}

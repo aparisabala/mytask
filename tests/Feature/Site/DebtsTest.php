@@ -71,11 +71,11 @@ class DebtsTest extends SiteTestCase
     public function test_entry_checks(): void
     {
         $this->signIn();
-        $this->assertTrue($this->refused('entry_add', ['cat' => 'income|Hacked', 'd' => '2027-01-01', 'amount' => '5']), 'unknown category rejected');
-        $this->assertTrue($this->refused('entry_add', ['cat' => 'income|SaaS', 'd' => '2026-02-30', 'amount' => '5']), 'invalid date rejected');
-        $this->assertSame(['Income added.', 'ok'], $this->act('entry_add', ['cat' => 'income|SaaS', 'd' => '2027-01-01', 'amount' => '5', 'note' => ' trimmed ']));
+        $this->assertTrue($this->refused('money.entry.store', ['cat' => 'income|Hacked', 'd' => '2027-01-01', 'amount' => '5']), 'unknown category rejected');
+        $this->assertTrue($this->refused('money.entry.store', ['cat' => 'income|SaaS', 'd' => '2026-02-30', 'amount' => '5']), 'invalid date rejected');
+        $this->assertSame(['Income added.', 'ok'], $this->act('money.entry.store', ['cat' => 'income|SaaS', 'd' => '2027-01-01', 'amount' => '5', 'note' => ' trimmed ']));
         $this->assertSame('trimmed', $this->val("SELECT note FROM entries WHERE category = 'SaaS'"));
-        $this->assertSame('Expense added.', $this->act('entry_add', ['cat' => 'expense|Health', 'd' => '2027-01-01', 'amount' => '7'])[0]);
+        $this->assertSame('Expense added.', $this->act('money.entry.store', ['cat' => 'expense|Health', 'd' => '2027-01-01', 'amount' => '7'])[0]);
     }
 
     public function test_debt_sheet(): void
@@ -85,24 +85,24 @@ class DebtsTest extends SiteTestCase
         $this->move(1, '2027-01-20', 'payment', 600, 350);
         $moves = fn () => (int) $this->val('SELECT COUNT(*) FROM loan_moves');
         $before = $moves();
-        $msg = $this->act('sheet_save', ['d' => '2027-02-10', 'note' => 'batch', 'paid_1' => '500', 'int_1' => '', 'paid_2' => '200', 'int_2' => '50', 'add_2' => '30']);
+        $msg = $this->act('debts.record.sheet', ['d' => '2027-02-10', 'note' => 'batch', 'paid_1' => '500', 'int_1' => '', 'paid_2' => '200', 'int_2' => '50', 'add_2' => '30']);
         $this->assertTrue($msg === ['3 records saved.', 'ok'] && $moves() === $before + 3, 'sheet saves several records at once');
         $bal1 = 10000 - 250; // loan A after the January payment's 250 principal
         $this->assertLessThan(1e-9, abs((float) $this->val("SELECT interest FROM loan_moves WHERE loan_id = 1 AND d = '2027-02-10'") - round($bal1 * 0.035, 2)), 'blank interest uses the month interest');
         $before = $moves();
-        $this->assertTrue($this->refused('sheet_save', ['d' => '2027-02-11', 'paid_1' => '100', 'paid_2' => '10', 'int_2' => '20']) && $moves() === $before, 'bad row rejects the whole sheet');
-        $this->assertTrue($this->refused('sheet_save', ['d' => '2027-02-11', 'paid_1' => '', 'paid_2' => '']), 'empty sheet is rejected');
-        $this->assertTrue($this->refused('sheet_save', ['d' => '2026-06-01', 'paid_1' => '100']), 'payment before the debt started is rejected');
+        $this->assertTrue($this->refused('debts.record.sheet', ['d' => '2027-02-11', 'paid_1' => '100', 'paid_2' => '10', 'int_2' => '20']) && $moves() === $before, 'bad row rejects the whole sheet');
+        $this->assertTrue($this->refused('debts.record.sheet', ['d' => '2027-02-11', 'paid_1' => '', 'paid_2' => '']), 'empty sheet is rejected');
+        $this->assertTrue($this->refused('debts.record.sheet', ['d' => '2026-06-01', 'paid_1' => '100']), 'payment before the debt started is rejected');
         $s = Loans::sheet(1);
         $this->assertTrue(count($s['months']) === 12 && $s['months'][0] === 1, 'sheet has 12 months');
         $this->assertTrue($s['flow'][2][2]['paid'] == 200.0 && $s['flow'][2][2]['added'] == 30.0 && $s['flow'][1][1]['paid'] == 600.0, 'sheet flows by month');
         $this->assertFalse(isset($s['bal'][1][12]), 'future months have no balance');
 
-        $this->assertSame('Payment recorded.', $this->act('move_add', ['loan_id' => '1', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '20', 'note' => ''])[0]);
-        $this->assertTrue($this->refused('move_add', ['loan_id' => '1', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '200']), 'interest above the payment is refused with a message');
-        $this->assertTrue($this->refused('move_add', ['loan_id' => '999', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '0']), 'a payment to an unknown loan is refused');
-        $this->assertSame('Loan added.', $this->act('loan_add', ['lender' => 'C', 'principal' => '5000', 'rate' => '2', 'opened' => '2027-01-01', 'relationship' => '', 'notes' => ''])[0]);
-        $this->assertSame('Loan and its history deleted.', $this->act('loan_delete', ['id' => '1'])[0]);
+        $this->assertSame('Payment recorded.', $this->act('debts.record.store', ['loan_id' => '1', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '20', 'note' => ''])[0]);
+        $this->assertTrue($this->refused('debts.record.store', ['loan_id' => '1', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '200']), 'interest above the payment is refused with a message');
+        $this->assertTrue($this->refused('debts.record.store', ['loan_id' => '999', 'kind' => 'payment', 'd' => '2027-03-01', 'amount' => '100', 'interest' => '0']), 'a payment to an unknown loan is refused');
+        $this->assertSame('Loan added.', $this->act('debts.loan.store', ['lender' => 'C', 'principal' => '5000', 'rate' => '2', 'opened' => '2027-01-01', 'relationship' => '', 'notes' => ''])[0]);
+        $this->assertSame('Loan and its history deleted.', $this->act('debts.loan.delete', ['id' => '1'])[0]);
         $this->assertSame(0, (int) $this->val('SELECT COUNT(*) FROM loan_moves WHERE loan_id = 1'));
     }
 
@@ -123,8 +123,8 @@ class DebtsTest extends SiteTestCase
         Loans::applyInterest($c, '2026-02-20', '2026-03-31');
         $a = $autos();
         $this->assertTrue(count($a) === 2 && $a[1]['d'] === '2026-03-31' && $a[1]['amount'] == 525.0, 'late payment recalculates that month and later');
-        $this->assertTrue($this->refused('move_delete', ['id' => (string) $this->val('SELECT id FROM loan_moves WHERE loan_id = ? AND auto = 1 LIMIT 1', [$c])]), 'automatic interest cannot be deleted by hand');
-        $this->act('loan_update', ['id' => (string) $c, 'lender' => 'C', 'rate' => '5', 'relationship' => '', 'notes' => '']);
+        $this->assertTrue($this->refused('debts.record.delete', ['id' => (string) $this->val('SELECT id FROM loan_moves WHERE loan_id = ? AND auto = 1 LIMIT 1', [$c])]), 'automatic interest cannot be deleted by hand');
+        $this->act('debts.loan.update', ['id' => (string) $c, 'lender' => 'C', 'rate' => '5', 'relationship' => '', 'notes' => '']);
         $this->assertCount(0, $autos(), 'turning the option off removes automatic interest');
     }
 }

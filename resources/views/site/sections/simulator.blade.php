@@ -31,7 +31,7 @@
 </section>
 
 <x-site::modal id="m-sim" title="Change assumptions">
-  <x-site::form action="sim_save" class="stack">
+  <x-site::form call="debts.simulator.update" class="stack">
     <div class="fromsheet">
       <div><span class="eyebrow">Debt at plan start</span><span class="num">{{ money($p['debt']) }}</span></div>
       <div><span class="eyebrow">Average rate</span><span class="num">{{ $p['debt'] > 0 ? rate_pct($p['rate']).'/mo' : '—' }}</span></div>

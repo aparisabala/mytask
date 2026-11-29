@@ -1,6 +1,6 @@
 {{-- Add something to learn (used in the Learn pop-ups): your own plan, or a ready-made language course. --}}
 @php $f = $first ? 'a' : 'b'; @endphp
-<x-site::form action="lang_add" class="stack learn-add">
+<x-site::form call="goals.language.store" class="stack learn-add">
   <div class="field"><label for="{{ $f }}nn">What do you want to learn?</label><input id="{{ $f }}nn" name="name" maxlength="60" placeholder="e.g. Python, IELTS, Arabic, guitar"></div>
   <fieldset class="seg">
     <legend>Start from</legend>

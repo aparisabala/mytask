@@ -45,7 +45,7 @@
         <td class="num">{{ $p['due'] }}</td>
         <td class="r num">{{ $p['amount'] !== null ? money((float) $p['amount']) : '—' }}</td>
         <td class="small">{{ (int) $p['remind_days'] }} days before</td>
-        <td><x-site::delete-button action="payment_delete" :id="(int) $p['id']" what="payment date" /></td></tr>
+        <td><x-site::delete-button call="money.payment.delete" :id="(int) $p['id']" what="payment date" /></td></tr>
     @endforeach</tbody>
   </table></div>
   @endif
@@ -53,7 +53,7 @@
 @endif
 
 <x-site::modal id="m-payment" title="Add a payment date">
-  <x-site::form action="payment_add" class="stack">
+  <x-site::form call="money.payment.store" class="stack">
     <div class="field"><label for="pt">What</label><input id="pt" name="title" required maxlength="100" placeholder="e.g. Uncle loan instalment, House rent"></div>
     <div class="row"><div class="field"><label for="pa">Amount (৳, optional)</label><input type="number" id="pa" name="amount" min="1" step="1" inputmode="decimal"></div>
     <div class="field"><label for="pd">Due date (first one)</label><input type="date" id="pd" name="due" value="{{ today_ymd() }}" required></div></div>

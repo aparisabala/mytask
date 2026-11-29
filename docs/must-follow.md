@@ -197,6 +197,38 @@ $(document).ready(function () {
 - Do not ship `.env`, `.git`, logs, real credentials, demo personal data, this file or other internal notes.
 - Default seeded passwords (`admin@admin.com` / `123456789`) must be documented with an instruction to change them.
 
+## The site panel (each user's own plan)
+
+The user-facing app is the px panel `site` (`resources/vpx/site.json`, layout `resources/views/site/layouts/main-layout.blade.php`). Every save on Home, Money, Debts, Goals and Settings goes through a generated PX endpoint in `routes/site/<group>/*.php`. Only sign in, sign up and sign out post the classic way, to `routes/site/site.php`.
+
+**Generating**
+
+- Generate with `--name=site`, for example `php artisan px:form --name=site --nameSpace=Money/Entry --model=Entry --formType=store`. One generated form serves a whole feature: add the other actions (`update`, `delete`, `toggle`, ...) to its controller, interface, repository and route file by hand.
+- `px:form` always writes `app/Models/<Model>.php` and a new `create_<table>` migration. The site tables already exist (`2026_11_27_000000_create_site_tables.php`), so delete that migration, and back up an existing model before generating against it (for example `User`, `Setting`, `Task`).
+- The site pages stay server-rendered, with many forms on one page. So delete the generated standalone view and its GET `index` route. Keep the POST route, controller, interface, repository, form request, JS call and language file.
+- This vpx version has no `px:doctor`.
+
+**Layers**
+
+- Name each route `site.<group>.<form>.<action>` (for example `site.money.entry.store`, URL `site/money/entry/store`), so the exception handler treats it as a site route.
+- Controllers use the `auth:web` middleware (the generated `HasUserPassword` / `HasUserAuth` don't exist). Type-hint the form request in the controller, and use the same type in the interface and the repository.
+- Form requests extend `App\Http\Requests\Site\SiteFormRequest`. `rules()` returns the rules of the action being called (`match ($this->action())`). Each field gets one message, `errors.<field>` in the form's language file. Use `$this->own('loans')` for an id of the user's own row and `$this->account()` for an optional account.
+- Models use `App\Models\Concerns\OwnedBySiteUser`: new rows get the signed-in user's `user_id`, and every query on existing rows starts with `Model::owned()`. Tables without a model (`account_balances`, `payment_done`) are written through `App\Support\Site\Owner`.
+- Repositories extend `App\Repositories\Site\SiteRepository`. Use `saved()` on success (PX reopens the page and the message shows as a toast; `saved('')` shows none), `refused()` for an alert, `fieldError()` for a message next to a field, `transaction()` for writes, `text()` for language lines with `:placeholders` or plurals, and `str()` / `num()` to read the validated input. Site actions are not written to `system_trackings`, because a site request carries the user's figures and passwords.
+- Business rules that throw `App\Exceptions\Site\UserError` (for example in `App\Services\Site\Categories`) become a PX alert on ajax calls (`bootstrap/exceptions.php`).
+
+**Views and JS**
+
+- Draw a form with `<x-site::form call="money.entry.store">`. It gets a unique id and the class `frm-money-entry-store` (`App\Support\Site\PxForm`). Delete buttons are `<x-site::delete-button call="money.entry.delete" ...>`.
+- Each group's JS call file (`public/js/site/<group>/calls/`) lists the client rules per action and wires up every form of each class by its own id. jquery-validation also checks each field's `required`, `min`, `max` and `maxlength`. Pass `showInflate: false` with `afterSuccess: { type: 'inflate_redirect_response_data' }`.
+- Every group's `calls` folder is listed under `panels.site.scripts.local` in `config/pxcommands.php`, because site URLs have no panel prefix.
+- A failed check also returns its first message as `emsg`, which PX shows in its error toast. That covers forms that appear many times on a page and so have no `#<field>_error` span. Forms that appear once (Settings) put `<span id="<field>_error"></span>` inside the field's label.
+- After a save, PX opens the page the call came from (its Referer), without the `#tab`. Tabs and the scroll position are kept in `sessionStorage` by `public/js/site/app.js`.
+
+**Tests**
+
+- `act('money.entry.store', [...])` in `tests/SiteTestCase.php` posts the way PX does and returns the message shown as `[text, 'ok'|'err']`. `pxJson()` returns the whole envelope and can send a `Referer`.
+
 ## Approved exception: the website builder
 
 The site builder in `app/SiteBuilder`, with its assets in `public/site-builder`, keeps its own plain JavaScript and calls, as agreed on 2026-11-07. Rules 3 and 4 do not apply to those files. Everything else, including new widgets and the OPD website pages in `resources/views/site` and `public/js/site`, follows every rule.

@@ -78,6 +78,15 @@ class PxCommandService
         return $data;
     }
 
+    /**
+     * Version added to local asset URLs so browsers fetch new files after an update. V is defined in
+     * public/index.php; outside a web request (console, tests) it may not exist.
+     */
+    private function assetVersion(): string
+    {
+        return defined('V') ? (string) constant('V') : '0';
+    }
+
     /*
     * Get the styles/script strem from config
     * @param array $panels
@@ -94,7 +103,7 @@ class PxCommandService
 
                 foreach ($panels[$getFrom]['local'] as $key => $folder) {
                     $dir = "$from/$folder";
-                    if (is_dir($dir)) {
+                    if (is_dir(public_path($dir))) {
                         if (env('PX_DEBUG') && $folder == 'px') {
                             continue;
                         }
@@ -103,7 +112,7 @@ class PxCommandService
                             ->map(fn($file) => $file->getFilename())
                             ->values();
                         foreach ($files as $key => $file) {
-                            $data[] = ($from == "js") ? '<script src="' . url("$dir/$file") . '?v=' . V . '"></script>' : '<link rel="stylesheet" href="' . url("$from/$folder/$file") . '?v=' . V . '" />';
+                            $data[] = ($from == "js") ? '<script src="' . url("$dir/$file") . '?v=' . $this->assetVersion() . '"></script>' : '<link rel="stylesheet" href="' . url("$from/$folder/$file") . '?v=' . $this->assetVersion() . '" />';
                         }
                     }
                 }
@@ -115,13 +124,13 @@ class PxCommandService
                 if (isset($r[1]) && in_array($r[1], $panels[$getFrom]['conditional'])) {
                     $dirs = ["$from/$panel/$r[1]", "$from/$panel/$r[1]/calls"];
                     foreach ($dirs as $key => $dir) {
-                        if (is_dir($dir)) {
+                        if (is_dir(public_path($dir))) {
                             $files = collect(File::files(public_path($dir)))
                                 ->filter(fn($file) => $file->getExtension() === $from)
                                 ->map(fn($file) => $file->getFilename())
                                 ->values();
                             foreach ($files as $key => $file) {
-                                $data[] = ($from == "js") ? '<script src="' . url("$dir/$file") . '?v=' . V . '"></script>' : '<link rel="stylesheet" href="' . url("$dir/$file") . '?v=' . V . '" />';
+                                $data[] = ($from == "js") ? '<script src="' . url("$dir/$file") . '?v=' . $this->assetVersion() . '"></script>' : '<link rel="stylesheet" href="' . url("$dir/$file") . '?v=' . $this->assetVersion() . '" />';
                             }
                         }
                     }
@@ -140,7 +149,7 @@ class PxCommandService
     {
         if (count($rect) > 0) {
             foreach ($rect as $key => $value) {
-                print '<script src="' . url('resources/js/' . $value) . '?ver=' . V . '"></script>' . PHP_EOL;
+                print '<script src="' . url('resources/js/' . $value) . '?ver=' . $this->assetVersion() . '"></script>' . PHP_EOL;
             }
         }
     }

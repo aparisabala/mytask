@@ -16,7 +16,7 @@
     <p class="eyebrow">Month {{ $m }} · {{ month_label($m) }}</p>
     <h2>{{ fx($month['title']) }}</h2>
     <ul class="tasks">@foreach ($tasks as $t)<x-site::task-row :t="$t" :editable="true" />@endforeach</ul>
-    <x-site::form action="task_add" class="inline">
+    <x-site::form call="plan.task.store" class="inline">
       <input type="hidden" name="m" value="{{ $m }}">
       <label class="sr-only" for="newtask">New task</label>
       <input id="newtask" name="text" placeholder="Add your own task for this month" maxlength="300" required>
@@ -50,7 +50,7 @@
     </section>
     <section class="card">
       <h3>Month review</h3>
-      <x-site::form action="review_save" class="stack">
+      <x-site::form call="plan.review.update" class="stack">
         <input type="hidden" name="m" value="{{ $m }}">
         <fieldset class="mood"><legend>How did this month feel?</legend>
           @foreach ([1 => 'Very hard', 2 => 'Hard', 3 => 'Okay', 4 => 'Good', 5 => 'Calm'] as $v => $lab)

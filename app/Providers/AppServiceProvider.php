@@ -14,6 +14,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The px code generators (px:crud, px:form, px:modal, ...) are a developer tool: they are loaded only on a
+        // local machine that has the vpx package mapped in composer.local.json, never on a live install.
+        if ($this->app->runningInConsole() && $this->app->environment('local') && class_exists(\Vpx\PxCommands\PxCommandsServiceProvider::class)) {
+            $this->app->register(\Vpx\PxCommands\PxCommandsServiceProvider::class);
+        }
         //vpx_app_register_service_providers
     }
 

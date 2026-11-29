@@ -11,4 +11,4 @@
   <td class="r num">{{ $p['amount'] !== null ? money((float) $p['amount']) : '—' }}</td>
   <td>@if ($paid)<span class="pill ok">Paid</span>@else<span class="pill {{ $tone }}">{{ $when($o['days']) }}</span>@endif</td>
   <td class="small muted">{{ $reminder }}</td>
-  <td class="r"><x-site::form action="payment_paid" class="inline"><input type="hidden" name="id" value="{{ (int) $p['id'] }}"><input type="hidden" name="due" value="{{ $o['due'] }}">@if ($paid)<input type="hidden" name="undo" value="1"><button class="btn small">Undo</button>@else<button class="btn small primary">Mark paid</button>@endif</x-site::form></td></tr>
+  <td class="r"><x-site::form call="money.payment.paid" class="inline"><input type="hidden" name="id" value="{{ (int) $p['id'] }}"><input type="hidden" name="due" value="{{ $o['due'] }}">@if ($paid)<input type="hidden" name="undo" value="1"><button class="btn small">Undo</button>@else<button class="btn small primary">Mark paid</button>@endif</x-site::form></td></tr>

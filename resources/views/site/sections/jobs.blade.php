@@ -18,18 +18,18 @@
     <tbody>@foreach ($jobs as $j)
       <tr><td class="num">{{ $j['d'] }}</td><td>{{ $j['company'] }}</td><td>{{ $j['role'] }}</td><td>{{ $j['channel'] }}</td>
         <td class="r num">{{ $j['rate'] !== null ? money((float) $j['rate']) : '' }}</td>
-        <td><x-site::form action="job_status" class="inline"><input type="hidden" name="id" value="{{ (int) $j['id'] }}">
+        <td><x-site::form call="goals.job.status" class="inline"><input type="hidden" name="id" value="{{ (int) $j['id'] }}">
           <label class="sr-only" for="js{{ (int) $j['id'] }}">Status</label>
           <select id="js{{ (int) $j['id'] }}" name="status" data-autosubmit>{{ select_options($statuses, $j['status'], true) }}</select>
           <noscript><button class="btn small">Set</button></noscript></x-site::form></td>
         <td>{{ $j['next_step'] }}</td>
-        <td><x-site::delete-button action="job_delete" :id="(int) $j['id']" what="application" /></td></tr>
+        <td><x-site::delete-button call="goals.job.delete" :id="(int) $j['id']" what="application" /></td></tr>
     @endforeach</tbody></table></div>
   @endif
 </section>
 
 <x-site::modal id="m-job" title="Add an application">
-  <x-site::form action="job_add" class="stack">
+  <x-site::form call="goals.job.store" class="stack">
     <div class="row">
       <div class="field"><label for="jd">Date</label><input type="date" id="jd" name="d" value="{{ today_ymd() }}" required></div>
       <div class="field"><label for="jst">Status</label><select id="jst" name="status">{{ select_options($statuses, 'applied', true) }}</select></div>

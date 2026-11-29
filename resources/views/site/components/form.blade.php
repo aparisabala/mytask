@@ -1,3 +1,5 @@
-{{-- A form that posts to a site action route (action="entry_add" → route('site.entry_add')) and comes back to this page afterwards. --}}
-@props(['action', 'class' => ''])
-<form method="post" action="{{ route('site.'.$action) }}" class="{{ $class }}">@csrf<input type="hidden" name="back" value="{{ request()->fullUrl() }}">{{ $slot }}</form>
+{{-- A form saved through PX: call="money.entry.store" is posted to route site.money.entry.store by the call's
+     JS file (public/js/site/money/calls/), which finds it by its class. See App\Support\Site\PxForm. --}}
+@props(['call', 'class' => ''])
+@php use App\Support\Site\PxForm; @endphp
+<form id="{{ PxForm::id($call) }}" class="{{ trim(PxForm::cssClass($call).' '.$class) }}">{{ $slot }}</form>

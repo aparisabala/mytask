@@ -1,6 +1,6 @@
 {{-- Money: what you have (balances), this month in and out, payments coming up, and the income you plan.
      Wide screens, left to right: numbers and quick actions | one section at a time. --}}
-@extends('site.layouts.app', ['title' => 'Money', 'page' => 'money'])
+@extends('site.layouts.main-layout', ['title' => 'Money', 'page' => 'money'])
 @section('content')
 <section class="page-top">
   <div>

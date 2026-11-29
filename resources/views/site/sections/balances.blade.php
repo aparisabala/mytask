@@ -20,7 +20,7 @@
         <td><a href="{{ route('site.money', ['a' => $id]) }}"><strong>{{ $a['name'] }}</strong></a> <span class="muted small">{{ $kinds[$a['kind']] }}</span></td>
         <td class="r num {{ $a['balance'] < 0 ? 'neg' : '' }}"><strong>{{ money($a['balance']) }}</strong></td>
         <td class="small {{ $stale($a['set_on']) ? 'neg' : 'muted' }}">{{ $a['set_on'] ? date('j M Y', strtotime($a['set_on'])).($stale($a['set_on']) ? ' · check it' : '') : 'never' }}</td>
-        <td><x-site::form action="account_set" class="inline setbal"><input type="hidden" name="id" value="{{ $id }}"><input type="hidden" name="d" value="{{ today_ymd() }}">
+        <td><x-site::form call="money.account.balance" class="inline setbal"><input type="hidden" name="id" value="{{ $id }}"><input type="hidden" name="d" value="{{ today_ymd() }}">
           <label class="sr-only" for="sb{{ $id }}">New balance for {{ $a['name'] }}</label><input type="number" id="sb{{ $id }}" name="amount" step="0.01" placeholder="{{ number_format($a['balance'], 0, '.', '') }}" required inputmode="decimal">
           <button class="btn small">Set</button></x-site::form></td>
       </tr>
@@ -53,24 +53,24 @@
     <div class="tablewrap"><table>
       <thead><tr><th>Date</th><th>From</th><th>To</th><th class="r">Amount</th><th>Note</th><th></th></tr></thead>
       <tbody>@foreach ($transfers as $t)
-        <tr><td class="num">{{ $t['d'] }}</td><td>{{ $t['from_name'] }}</td><td>{{ $t['to_name'] }}</td><td class="r num">{{ money((float) $t['amount']) }}</td><td>{{ $t['note'] }}</td><td><x-site::delete-button action="transfer_delete" :id="(int) $t['id']" what="transfer" /></td></tr>
+        <tr><td class="num">{{ $t['d'] }}</td><td>{{ $t['from_name'] }}</td><td>{{ $t['to_name'] }}</td><td class="r num">{{ money((float) $t['amount']) }}</td><td>{{ $t['note'] }}</td><td><x-site::delete-button call="money.transfer.delete" :id="(int) $t['id']" what="transfer" /></td></tr>
       @endforeach</tbody>
     </table></div>
   @endif
   <div class="row wrap"><x-site::modal-button id="m-account-edit" :label="'Rename or remove '.$selAcct['name']" class="btn small" /></div>
 </details>
 <x-site::modal id="m-account-edit" :title="'Rename or remove '.$selAcct['name']">
-  <x-site::form action="account_update" class="stack"><input type="hidden" name="id" value="{{ (int) $selAcct['id'] }}">
+  <x-site::form call="money.account.update" class="stack"><input type="hidden" name="id" value="{{ (int) $selAcct['id'] }}">
     <div class="row"><div class="field"><label for="un">Name</label><input id="un" name="name" value="{{ $selAcct['name'] }}" required maxlength="60"></div>
     <div class="field"><label for="uk">Type</label><select id="uk" name="kind">{{ select_options($kinds, $selAcct['kind'], true) }}</select></div></div>
     <button class="btn primary">Save</button></x-site::form>
-  <hr><x-site::delete-button action="account_delete" :id="(int) $selAcct['id']" what="account" />
+  <hr><x-site::delete-button call="money.account.delete" :id="(int) $selAcct['id']" what="account" />
   <p class="muted small">Removing an account keeps your income, costs and debt payments; they just no longer count toward an account.</p>
 </x-site::modal>
 @endif
 
 <x-site::modal id="m-account" title="Add an account">
-  <x-site::form action="account_add" class="stack">
+  <x-site::form call="money.account.store" class="stack">
     <div class="field"><label for="an">Name</label><input id="an" name="name" required maxlength="60" list="acct-names" placeholder="e.g. BRAC Bank, bKash, Cash"></div>
     <datalist id="acct-names">@foreach (config('site.account_suggestions') as $s)<option value="{{ $s }}">@endforeach</datalist>
     <div class="row"><div class="field"><label for="ak">Type</label><select id="ak" name="kind">{{ select_options($kinds, 'bank', true) }}</select></div>
@@ -79,7 +79,7 @@
 </x-site::modal>
 @if (count($accts) >= 2)
 <x-site::modal id="m-transfer" title="Move money between accounts">
-  <x-site::form action="transfer_add" class="stack">
+  <x-site::form call="money.transfer.store" class="stack">
     <div class="row"><div class="field"><label for="tf">From</label><select id="tf" name="from_id" required>{{ \App\Services\Site\Accounts::options(null, 'Choose') }}</select></div>
     <div class="field"><label for="tt">To</label><select id="tt" name="to_id" required>{{ \App\Services\Site\Accounts::options(null, 'Choose') }}</select></div></div>
     <div class="row"><div class="field"><label for="ta">Amount (৳)</label><input type="number" id="ta" name="amount" min="0.01" step="0.01" required inputmode="decimal"></div>
